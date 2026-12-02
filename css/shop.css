@@ -1,0 +1,51 @@
+.simple-page{max-width:800px}
+
+.shop-banner{background:var(--cream);padding:52px 0 44px;text-align:center}
+.shop-banner h1{font-size:clamp(2.2rem,4.5vw,3.4rem);margin:8px 0 6px}
+.shop-banner p{margin:0;color:var(--brown)}
+
+.shop-layout{display:grid;grid-template-columns:240px 1fr;gap:36px;padding:44px 0 20px;align-items:start}
+
+.shop-filters{position:sticky;top:104px;background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:22px}
+.filter-block{margin-bottom:24px}
+.filter-block h3{font-size:1.05rem;margin-bottom:12px}
+.category-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.category-list button{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:none;padding:9px 12px;border-radius:10px;color:var(--ink);text-align:left}
+.category-list button:hover{background:#fff}
+.category-list button.selected{background:var(--deep);color:#fff}
+.category-list span{font-size:.8rem;opacity:.7}
+#price-filter{width:100%;accent-color:var(--deep)}
+.price-readout{margin:6px 0 0;font-size:.9rem;color:var(--brown)}
+.shop-filters .button{width:100%}
+
+.shop-toolbar{display:flex;gap:12px;margin-bottom:14px}
+.shop-toolbar input,.shop-toolbar select{border:1px solid var(--line);background:#fff;border-radius:99px;padding:11px 18px;color:var(--ink)}
+.shop-toolbar input{flex:1;min-width:0}
+.filter-toggle{display:none;border:1px solid var(--mauve);background:#fff;color:var(--deep);border-radius:99px;padding:0 18px;font-weight:600}
+.result-count{color:var(--brown);font-size:.9rem;margin-bottom:16px}
+
+.shop-results .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.empty-results{text-align:center;padding:60px 20px;background:var(--soft);border-radius:18px}
+.empty-results p{color:var(--brown);margin:0}
+
+@media(max-width:1000px){
+  .shop-results .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:800px){
+  .shop-layout{grid-template-columns:1fr;gap:18px}
+  .shop-filters{display:none;position:static}
+  .shop-filters.open{display:block}
+  .filter-toggle{display:block}
+}
+@media(max-width:480px){
+  .shop-toolbar{flex-wrap:wrap}
+  .shop-toolbar input{flex-basis:100%}
+  .shop-toolbar select{flex:1}
+  .shop-toolbar .filter-toggle{padding:11px 18px}
+  .shop-results .product-grid{grid-template-columns:1fr}
+}
+
+/* Square buttons on the shop page */
+.shop-layout .button,
+.category-list button,
+.filter-toggle{border-radius:0}

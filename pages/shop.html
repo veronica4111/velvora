@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Shop | Velvora</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/shop.css">
+  </head>
+  <body>
+    <div id="site-header"></div>
+
+    <section class="shop-banner">
+      <div class="container">
+        <span class="eyebrow">Fresh from our oven</span>
+        <h1>Shop all croissants</h1>
+        <p>Baked every morning, sold until they're gone.</p>
+      </div>
+    </section>
+
+    <main class="container shop-layout">
+      <aside class="shop-filters" id="filters">
+        <div class="filter-block">
+          <h3>Categories</h3>
+          <ul id="categories" class="category-list">
+            <li><button type="button" class="selected" data-cat="All">All<span>11</span></button></li>
+            <li><button type="button" data-cat="Chocolate">Chocolate<span>2</span></button></li>
+            <li><button type="button" data-cat="Classic">Classic<span>4</span></button></li>
+            <li><button type="button" data-cat="Fruit">Fruit<span>1</span></button></li>
+            <li><button type="button" data-cat="Nut">Nut<span>2</span></button></li>
+            <li><button type="button" data-cat="Savory">Savory<span>2</span></button></li>
+          </ul>
+        </div>
+        <div class="filter-block">
+          <h3>Max price</h3>
+          <input id="price-filter" type="range" min="50" max="400" step="10" value="400" aria-label="Maximum price">
+          <p class="price-readout">Up to <span id="max-value">400</span> EGP</p>
+        </div>
+        <button class="button button--outline" id="reset-filters" type="button">Clear filters</button>
+      </aside>
+
+      <section class="shop-results">
+        <div class="shop-toolbar">
+          <input id="shop-search" type="search" placeholder="Search croissants" aria-label="Search croissants">
+          <select id="shop-sort" aria-label="Sort products">
+            <option value="default">Featured</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+            <option value="name">Name: A to Z</option>
+          </select>
+          <button class="filter-toggle" id="filter-toggle" type="button">Filters</button>
+        </div>
+        <p id="result-count" class="result-count" aria-live="polite"></p>
+        <div id="shop-products" class="grid product-grid">
+          <article class="card" data-id="classic-butter" data-name="Classic Butter Croissant" data-category="Classic" data-price="150" data-search="classic butter croissant golden, delicate layers with rich cultured butter and a tender honeycomb centre. classic">
+            <a href="product-classic-butter.html">
+              <img class="card-img" data-fallback src="../assets/images/classic-butter.jpg" alt="Classic Butter Croissant" loading="lazy">
+              <div class="card-body"><span class="card-cat">Classic</span><h3>Classic Butter Croissant</h3><div class="card-price">150 EGP</div></div>
+            </a>
+            <div class="card-body card-footer"><button class="button" data-add="classic-butter">Add to Cart</button></div>
+          </article>
+          <article class="card" data-id="chocolate" data-name="Chocolate Croissant" data-category="Chocolate" data-price="180" data-search="chocolate croissant our flaky signature pastry wrapped around silky dark chocolate. chocolate">
+            <a href="product-chocolate.html">
+              <img class="card-img" data-fallback src="../assets/images/chocolate.jpg" alt="Chocolate Croissant" loading="lazy">
+              <div class="card-body"><span class="card-cat">Chocolate</span><h3>Chocolate Croissant</h3><div class="card-price">180 EGP</div></div>
+            </a>
+            <div class="card-body card-footer"><button class="button" data-add="chocolate">Add to Cart</button></div>
+          </article>
+          <article class="card" data-id="almond" data-name="Almond Croissant" data-category="Nut" data-price="200" data-search="almond croissant twice-baked with fragrant almond cream and toasted almond flakes. nut">
+            <a href="product-almond.html">
+              <img class="card-img" data-fallback src="../assets/images/almond.jpg" alt="Almond Croissant" loading="lazy">
+              <div class="card-body"><span class="card-cat">Nut</span><h3>Almond Croissant</h3><div class="card-price">200 EGP</div></div>
+            </a>
+            <div class="card-body card-footer"><button class="button" data-add="almond">Add to Cart</button></div>
+          </article>
+          <article class="card" data-id="pistachio" data-name="Pistachio Croissant" data-category="Nut" data-price="220" data-search="pistachio croissant a generous pistachio cream filling in crisp, buttery layers. nut">
+            <a href="product-pistachio.html">
+              <img class="card-img" data-fallback src="../assets/images/pistachio.jpg" alt="Pistachio Croissant" loading="lazy">
+              <div class="card-body"><span class="card-cat">Nut</span><h3>Pistachio Croissant</h3><div class="card-price">220 EGP</div></div>
+            </a>
+            <div class="card-body card-footer"><button class="button" data-add="pistachio">Add to Cart</button></div>
+          </article>
+          <article class="card" data-id="cheese" data-name="Three Cheese Croissant" data-category="Savory" data-price="190" data-search="three cheese croissant a savoury, golden croissant filled with a mellow blend of cheeses. savory">
+            <a href="product-cheese.html">
+              <img class="card-img" data-fallback src="../assets/images/cheese.jpg" alt="Three Cheese Croissant" loading="lazy">
+              <div class="card-body"><span class="card-cat">Savory</span><h3>Three Cheese Croissant</h3><div class="card-price">190 EGP</div></div>
+            </a>
+            <div class="card-body card-footer"><button class="button" data-add="cheese">Add to Cart</button></div>
+          </article>
+          <article class="card" data-id="zaatar" data-name="Zaatar Croissant" data-category="Savory" data-price="170" data-search="zaatar croissant a fragrant levantine zaatar and olive oil twist on a french classic. savory">
+            <a href="product-zaatar.html">
+              <img class="card-img" data-fallback src="../assets/images/zaatar.webp" alt="Zaatar Croissant" loading="lazy">
+              <div class="card-body"><span class="card-cat">Savory</span><h3>Zaatar Croissant</h3><div class="card-price">170 EGP</div></div>
+            </a>
+            <div class="card-body card-footer"><button class="button" data-add="zaatar">Add to Cart</button></div>
+          </article>
+          <article class="card" data-id="hazelnut" data-name="Hazelnut Praline Croissant" data-category="Chocolate" data-price="210" data-search="hazelnut praline croissant roasted hazelnut praline and chocolate nestled in flaky pastry. chocolate">
+            <a href="product-hazelnut.html">
+              <img class="card-img" data-fallback src="../assets/images/hazelnut.jpg" alt="Hazelnut Praline Croissant" loading="lazy">
+              <div class="card-body"><span class="card-cat">Chocolate</span><h3>Hazelnut Praline Croissant</h3><div class="card-price">210 EGP</div></div>
+            </a>
+            <div class="card-body card-footer"><button class="button" data-add="hazelnut">Add to Cart</button></div>
+          </article>
+          <article class="card" data-id="strawberry" data-name="Strawberry Cream Croissant" data-category="Fruit" data-price="195" data-search="strawberry cream croissant filled with vanilla cream and bright strawberry preserve. fruit">
+            <a href="product-strawberry.html">
+              <img class="card-img" data-fallback src="../assets/images/strawberry.jpg" alt="Strawberry Cream Croissant" loading="lazy">
+              <div class="card-body"><span class="card-cat">Fruit</span><h3>Strawberry Cream Croissant</h3><div class="card-price">195 EGP</div></div>
+            </a>
+            <div class="card-body card-footer"><button class="button" data-add="strawberry">Add to Cart</button></div>
+          </article>
+          <article class="card" data-id="mini-box" data-name="Mini Croissant Box (6)" data-category="Classic" data-price="360" data-search="mini croissant box (6) six bite-sized butter croissants, made for sharing. classic">
+            <a href="product-mini-box.html">
+              <img class="card-img" data-fallback src="../assets/images/mini-box.jpg" alt="Mini Croissant Box (6)" loading="lazy">
+              <div class="card-body"><span class="card-cat">Classic</span><h3>Mini Croissant Box (6)</h3><div class="card-price">360 EGP</div></div>
+            </a>
+            <div class="card-body card-footer"><button class="button" data-add="mini-box">Add to Cart</button></div>
+          </article>
+          <article class="card" data-id="cinnamon" data-name="Cinnamon Sugar Croissant" data-category="Classic" data-price="165" data-search="cinnamon sugar croissant a crisp, fragrant croissant finished with cinnamon sugar. classic">
+            <a href="product-cinnamon.html">
+              <img class="card-img" data-fallback src="../assets/images/cinnamon.webp" alt="Cinnamon Sugar Croissant" loading="lazy">
+              <div class="card-body"><span class="card-cat">Classic</span><h3>Cinnamon Sugar Croissant</h3><div class="card-price">165 EGP</div></div>
+            </a>
+            <div class="card-body card-footer"><button class="button" data-add="cinnamon">Add to Cart</button></div>
+          </article>
+          <article class="card" data-id="plain" data-name="Plain Croissant" data-category="Classic" data-price="50" data-search="plain croissant our simplest croissant: crisp, golden outside and soft, buttery layers inside. baked fresh every morning. classic">
+            <a href="product-plain.html">
+              <img class="card-img" data-fallback src="../assets/croissants/croissant-3.webp" alt="Plain Croissant" loading="lazy">
+              <div class="card-body"><span class="card-cat">Classic</span><h3>Plain Croissant</h3><div class="card-price">50 EGP</div></div>
+            </a>
+            <div class="card-body card-footer"><button class="button" data-add="plain">Add to Cart</button></div>
+          </article>
+        </div>
+        <div id="empty-results" class="empty-results" hidden>
+          <h3>Nothing here yet</h3>
+          <p>No croissants match those filters. Try a different search.</p>
+        </div>
+      </section>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="../js/storage.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/shop.js"></script>
+  </body>
+</html>

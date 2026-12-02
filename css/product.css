@@ -1,0 +1,50 @@
+.product-page{padding:32px 0 20px}
+.breadcrumb{font-size:.88rem;color:var(--brown);margin-bottom:26px}
+.breadcrumb a:hover{color:var(--deep)}
+
+.product-detail{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:start}
+
+.gallery-main{aspect-ratio:4/3;border-radius:22px;overflow:hidden;background:var(--cream)}
+.gallery-main img{width:100%;height:100%;object-fit:cover}
+.gallery-thumbs{display:flex;gap:10px;margin-top:12px}
+.gallery-thumbs button{width:84px;aspect-ratio:1;padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;background:var(--cream);opacity:.6;transition:opacity .2s}
+.gallery-thumbs button:hover{opacity:1}
+.gallery-thumbs button.active{opacity:1;border-color:var(--deep)}
+.gallery-thumbs img{width:100%;height:100%;object-fit:cover}
+
+.product-info h1{font-size:clamp(2rem,3.6vw,3rem);margin:8px 0 10px}
+.detail-price{font-size:1.5rem;font-weight:700;color:var(--deep);margin-bottom:16px}
+.product-info > p{color:var(--brown)}
+.product-info h3{font-size:1.1rem;margin:22px 0 10px}
+.allergens{margin:18px 0 0;color:var(--brown);font-size:.95rem}
+.allergens strong{color:var(--ink)}
+
+
+.buy-row{display:flex;align-items:center;gap:20px;margin:28px 0 10px;flex-wrap:wrap}
+.quantity{display:flex;margin:0}
+.quantity button{width:42px;height:46px;border:1px solid var(--line);background:var(--soft);font-size:1.25rem;color:var(--ink)}
+.quantity button:first-child{border-radius:12px 0 0 12px}
+.quantity button:last-child{border-radius:0 12px 12px 0}
+.quantity input{width:56px;height:46px;border:1px solid var(--line);border-left:0;border-right:0;text-align:center;color:var(--ink);-moz-appearance:textfield}
+.quantity input::-webkit-outer-spin-button,.quantity input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.line-total{font-weight:600}
+.line-total span{color:var(--deep)}
+
+.detail-actions{display:flex;gap:12px;flex-wrap:wrap}
+.detail-actions .button:first-child{flex:1;min-width:160px}
+
+.notice{text-align:center;padding:50px 20px}
+.notice .button{margin-top:6px}
+
+.related{margin-top:80px}
+.related h2{font-size:1.9rem;margin-bottom:24px}
+
+@media(max-width:800px){
+  .product-detail{grid-template-columns:1fr;gap:28px}
+  .related{margin-top:56px}
+}
+
+/* Square buttons on product pages */
+.product-page .button,
+.quantity button:first-child,
+.quantity button:last-child{border-radius:0}

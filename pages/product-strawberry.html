@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Strawberry Cream Croissant | Velvora</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/product.css">
+  </head>
+  <body>
+    <div id="site-header"></div>
+
+    <main class="container product-page">
+      <nav class="breadcrumb"><a href="../index.html">Home</a> / <a href="shop.html">Shop</a> / <a href="shop.html?category=Fruit">Fruit</a> / Strawberry Cream Croissant</nav>
+
+      <div class="product-detail">
+        <div class="gallery">
+          <div class="gallery-main"><img id="main-image" data-fallback src="../assets/images/strawberry.jpg" alt="Strawberry Cream Croissant"></div>
+        </div>
+        <div class="product-info" data-id="strawberry" data-price="195" data-name="Strawberry Cream Croissant">
+          <span class="eyebrow">Fruit</span>
+          <h1>Strawberry Cream Croissant</h1>
+          <p class="detail-price">195 EGP</p>
+          <p>Filled with vanilla cream and bright strawberry preserve.</p>
+          <p class="allergens"><strong>Contains:</strong> gluten (wheat) and milk.</p>
+          <div class="buy-row">
+            <div class="quantity">
+              <button type="button" id="minus" aria-label="Decrease quantity">&minus;</button>
+              <input id="qty" type="number" min="1" max="10" value="1" aria-label="Quantity">
+              <button type="button" id="plus" aria-label="Increase quantity">+</button>
+            </div>
+            <div class="line-total">Total: <span id="total">195 EGP</span></div>
+          </div>
+          <div class="detail-actions">
+            <button class="button" id="detail-add" type="button">Add to Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="related">
+        <h2>You might also like</h2>
+        <div class="grid product-grid">
+          <article class="card" data-id="classic-butter" data-name="Classic Butter Croissant" data-category="Classic" data-price="150" data-search="classic butter croissant golden, delicate layers with rich cultured butter and a tender honeycomb centre. classic">
+            <a href="product-classic-butter.html">
+              <img class="card-img" data-fallback src="../assets/images/classic-butter.jpg" alt="Classic Butter Croissant" loading="lazy">
+              <div class="card-body"><span class="card-cat">Classic</span><h3>Classic Butter Croissant</h3><div class="card-price">150 EGP</div></div>
+            </a>
+            <div class="card-body card-footer"><button class="button" data-add="classic-butter">Add to Cart</button></div>
+          </article>
+          <article class="card" data-id="chocolate" data-name="Chocolate Croissant" data-category="Chocolate" data-price="180" data-search="chocolate croissant our flaky signature pastry wrapped around silky dark chocolate. chocolate">
+            <a href="product-chocolate.html">
+              <img class="card-img" data-fallback src="../assets/images/chocolate.jpg" alt="Chocolate Croissant" loading="lazy">
+              <div class="card-body"><span class="card-cat">Chocolate</span><h3>Chocolate Croissant</h3><div class="card-price">180 EGP</div></div>
+            </a>
+            <div class="card-body card-footer"><button class="button" data-add="chocolate">Add to Cart</button></div>
+          </article>
+          <article class="card" data-id="almond" data-name="Almond Croissant" data-category="Nut" data-price="200" data-search="almond croissant twice-baked with fragrant almond cream and toasted almond flakes. nut">
+            <a href="product-almond.html">
+              <img class="card-img" data-fallback src="../assets/images/almond.jpg" alt="Almond Croissant" loading="lazy">
+              <div class="card-body"><span class="card-cat">Nut</span><h3>Almond Croissant</h3><div class="card-price">200 EGP</div></div>
+            </a>
+            <div class="card-body card-footer"><button class="button" data-add="almond">Add to Cart</button></div>
+          </article>
+          <article class="card" data-id="pistachio" data-name="Pistachio Croissant" data-category="Nut" data-price="220" data-search="pistachio croissant a generous pistachio cream filling in crisp, buttery layers. nut">
+            <a href="product-pistachio.html">
+              <img class="card-img" data-fallback src="../assets/images/pistachio.jpg" alt="Pistachio Croissant" loading="lazy">
+              <div class="card-body"><span class="card-cat">Nut</span><h3>Pistachio Croissant</h3><div class="card-price">220 EGP</div></div>
+            </a>
+            <div class="card-body card-footer"><button class="button" data-add="pistachio">Add to Cart</button></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="../js/storage.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/product.js"></script>
+  </body>
+</html>

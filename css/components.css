@@ -1,0 +1,415 @@
+.announcement {
+    background: var(--ink);
+    color: white;
+    text-align: center;
+    padding: 7px 12px;
+    font-size: .82rem
+}
+
+.announcement a {
+    text-decoration: underline
+}
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #fffdfaee;
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #ead9cb
+}
+
+.header-inner {
+    min-height: 82px;
+    display: flex;
+    align-items: center;
+    gap: 24px
+}
+
+.brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1
+}
+
+.brand strong {
+    font: 700 1.8rem var(--serif);
+    color: var(--deep)
+}
+
+.brand small {
+    font-size: .72rem;
+    letter-spacing: .13em;
+    margin-top: 5px
+}
+
+.main-nav {
+    display: flex;
+    gap: 24px;
+    margin: 0 0 0 auto
+}
+
+.main-nav a,
+.header-actions a {
+    font-weight: 600;
+    font-size: .93rem
+}
+
+.main-nav a.active {
+    color: var(--deep)
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px
+}
+
+.search-form {
+    display: flex;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    overflow: hidden
+}
+
+.search-form input {
+    width: 150px;
+    border: 0;
+    padding: 9px 13px;
+    background: transparent;
+    outline: 0
+}
+
+.search-form button {
+    border: 0;
+    background: transparent;
+    padding: 0 12px;
+    color: var(--deep)
+}
+
+.cart-link {
+    position: relative;
+    font-size: 1.25rem
+}
+
+.cart-count {
+    position: absolute;
+    top: -8px;
+    right: -11px;
+    background: var(--deep);
+    color: #fff;
+    border-radius: 50%;
+    font-size: .67rem;
+    min-width: 19px;
+    height: 19px;
+    text-align: center;
+    line-height: 19px
+}
+
+.menu-toggle {
+    display: none;
+    border: 0;
+    background: none;
+    font-size: 1.5rem;
+    color: var(--ink)
+}
+
+.site-footer {
+    background: var(--soft);
+    padding: 56px 0 20px;
+    margin-top: 60px
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1.3fr;
+    gap: 30px
+}
+
+.footer-grid h3 {
+    font: 700 1rem var(--sans)
+}
+
+.footer-links {
+    display: grid;
+    gap: 8px
+}
+
+.footer-note {
+    font-size: .84rem;
+    color: #806956
+}
+
+.newsletter {
+    display: flex;
+    gap: 7px
+}
+
+.newsletter input {
+    min-width: 0;
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    padding: 10px
+}
+
+.copyright {
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+    margin-top: 32px;
+    text-align: center;
+    font-size: .82rem
+}
+
+.product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr))
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    background: white;
+    box-shadow: var(--shadow);
+    transition: transform .2s
+}
+
+.card:hover {
+    transform: translateY(-4px)
+}
+
+.card-img {
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    width: 100%;
+    background: var(--cream)
+}
+
+.card-body {
+    padding: 16px
+}
+
+.card > a {
+    flex: 1
+}
+
+.card-footer {
+    padding-top: 0
+}
+
+.card-cat {
+    display: block;
+    font-size: .72rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--brown);
+    margin-bottom: 4px
+}
+
+.card-badge {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    z-index: 1;
+    background: var(--pink);
+    color: var(--ink);
+    font-size: .72rem;
+    font-weight: 700;
+    border-radius: 99px;
+    padding: 3px 11px
+}
+
+.card-body h3 {
+    margin: 0 0 8px;
+    font-size: 1.12rem
+}
+
+.card-price {
+    font-weight: 700;
+    color: var(--deep);
+    margin-bottom: 12px
+}
+
+.card-body .button {
+    width: 100%;
+    padding: 10px
+}
+
+.toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 50;
+    background: var(--ink);
+    color: #fff;
+    padding: 13px 20px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transform: translateY(15px);
+    transition: .25s;
+    pointer-events: none
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateY(0)
+}
+
+.form-field {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 16px
+}
+
+.form-field label {
+    font-weight: 600
+}
+
+.form-field input,
+.form-field textarea,
+.form-field select {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    background: white;
+    color: var(--ink);
+    width: 100%
+}
+
+.error-text {
+    color: #a43b37;
+    font-size: .83rem;
+    min-height: 1em
+}
+
+.footer-contact {
+    font-size: .85rem
+}
+
+.mobile-hidden {
+    display: initial
+}
+
+@media(max-width:900px) {
+    .header-inner {
+        gap: 14px
+    }
+
+    .main-nav {
+        gap: 14px
+    }
+
+    .search-form input {
+        width: 110px
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .footer-grid {
+        grid-template-columns: repeat(2, 1fr)
+    }
+}
+
+@media(max-width:680px) {
+    .header-inner {
+        min-height: 70px;
+        flex-wrap: wrap;
+        justify-content: space-between
+    }
+
+    .menu-toggle {
+        display: block;
+        order: 3
+    }
+
+    .main-nav {
+        display: none;
+        order: 4;
+        width: 100%;
+        margin: 0;
+        padding: 0 0 16px;
+        flex-direction: column;
+        gap: 12px
+    }
+
+    .main-nav.open {
+        display: flex
+    }
+
+    .header-actions {
+        margin-left: auto
+    }
+
+    .search-form {
+        display: none
+    }
+
+    .header-actions .account-link {
+        display: none
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 22px
+    }
+
+    .footer-grid> :first-child,
+    .footer-grid> :last-child {
+        grid-column: 1/-1
+    }
+}
+
+@media(max-width:380px) {
+    .product-grid {
+        grid-template-columns: 1fr
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr
+    }
+}
+/* Shine-sweep button animation (from parent project's product2.css) */
+.shop-layout .button,
+.product-page .button {
+    position: relative;
+    overflow: hidden;
+    transition: .4s linear
+}
+
+.shop-layout .button:not(.button--outline),
+.product-page .button:not(.button--outline) {
+    box-shadow: 0 10px 10px rgba(226, 89, 134, .25)
+}
+
+.shop-layout .button:hover,
+.product-page .button:hover {
+    transform: none
+}
+
+.shop-layout .button::before,
+.product-page .button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, .1);
+    transform: rotate(-45deg);
+    pointer-events: none
+}
+
+.shop-layout .button:hover::before,
+.product-page .button:hover::before {
+    animation: light .4s linear forwards
+}
+
+@keyframes light {
+    0% { left: -100% }
+    100% { left: 100% }
+}
