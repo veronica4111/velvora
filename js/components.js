@@ -14,11 +14,13 @@
     if (header) {
       header.innerHTML = `<div class="announcement">Free delivery on orders over 500 EGP! &nbsp;·&nbsp; <a href="#" data-nojump>Track Order</a> &nbsp;·&nbsp; <a href="#" data-nojump>Help</a> &nbsp;·&nbsp; <span id="account-slot"></span></div>
         <header class="site-header"><div class="container header-inner">
-          <a class="brand" href="${base}index.html"><strong>Velvora</strong><small>Bake Happiness</small></a>
+          <a class="brand" href="${base}index.html"><img src="${base}assets/images/logo.png" alt="Velvora Logo">
           <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
           <nav class="main-nav" aria-label="Main navigation">
             <a class="${active("index.html")}" href="${base}index.html">Home</a>
             <a class="${active("shop.html")}" href="${base}pages/shop.html">Shop</a>
+            <a class="${active("about.html")}" href="${base}pages/about.html">About</a>
+            <a class="${active("contact.html")}" href="${base}pages/contact.html">Contact</a>
           </nav>
           <div class="header-actions">
             <form class="search-form" action="${base}pages/shop.html">
@@ -29,24 +31,35 @@
         </div></header>`;
     }
 
+
     if (footer) {
       footer.innerHTML = `<footer class="site-footer"><div class="container"><div class="footer-grid">
-        <div><a class="brand" href="${base}index.html"><strong>Velvora</strong><small>Bake Happiness</small></a>
-          <p class="footer-note" style="margin-top:16px">A little French patisserie magic, baked fresh and shared with love.</p></div>
+
+        <div>
+          <a href="${base}index.html" class="brand">
+            <img src="${base}assets/images/logo.png" alt="Velvora Logo">
+          </a>
+          <p class="footer-note" style="margin-top:16px">A little French patisserie magic, baked fresh and shared with love.</p>
+        </div>
+
         <div><h3>Quick Links</h3><div class="footer-links">
           <a href="${base}index.html">Home</a><a href="${base}pages/shop.html">Shop</a>
           <a href="${base}pages/about.html">About Us</a><a href="${base}pages/contact.html">Contact</a>
         </div></div>
+
         <div><h3>Customer Support</h3><div class="footer-links">
           <a href="#" data-nojump>Help Center</a><a href="#" data-nojump>Track Order</a><a href="#" data-nojump>FAQs</a>
         </div><p class="footer-contact">Contact details: PLACEHOLDER<br>hello@example.com · +20 100 000 0000</p>
           <p><a href="#" data-nojump aria-label="Instagram">◎</a> &nbsp; <a href="#" data-nojump aria-label="Facebook">f</a> &nbsp; <a href="#" data-nojump aria-label="TikTok">♪</a></p></div>
+
         <div><h3>Sweet notes from us</h3><p class="footer-note">Join our newsletter for bakery news.</p>
           <form class="newsletter" id="newsletter-form"><label class="sr-only" for="newsletter-email">Email address</label>
             <input id="newsletter-email" type="email" required placeholder="Your email"><button class="button" type="submit">Join</button>
           </form><div id="newsletter-message" class="footer-note" aria-live="polite"></div></div>
+
       </div><div class="copyright">© <span id="year"></span> Velvora. Baked with love.</div></div></footer>`;
     }
+
 
     document.body.insertAdjacentHTML(
       "beforeend",

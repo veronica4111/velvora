@@ -28,25 +28,21 @@
 
 .brand {
     display: flex;
-    flex-direction: column;
-    line-height: 1
+    align-items: center;
+    text-decoration: none;
 }
 
-.brand strong {
-    font: 700 1.8rem var(--serif);
-    color: var(--deep)
-}
-
-.brand small {
-    font-size: .72rem;
-    letter-spacing: .13em;
-    margin-top: 5px
+.brand img {
+    width: 180px;
+    height: 65px;
+    object-fit: contain;
+    display: block;
 }
 
 .main-nav {
     display: flex;
     gap: 24px;
-    margin: 0 0 0 auto
+    margin:auto
 }
 
 .main-nav a,
