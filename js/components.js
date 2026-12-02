@@ -14,7 +14,7 @@
     if (header) {
       header.innerHTML = `<div class="announcement">Free delivery on orders over 500 EGP! &nbsp;·&nbsp; <a href="#" data-nojump>Track Order</a> &nbsp;·&nbsp; <a href="#" data-nojump>Help</a> &nbsp;·&nbsp; <span id="account-slot"></span></div>
         <header class="site-header"><div class="container header-inner">
-          <a class="brand" href="${base}index.html"><img src="${base}assets/images/logo.png" alt="Velvora Logo">
+          <a class="brand" href="${base}index.html"><img src="${base}assets/images/logo.jpg" alt="Velvora Logo">
           <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
           <nav class="main-nav" aria-label="Main navigation">
             <a class="${active("index.html")}" href="${base}index.html">Home</a>
@@ -37,7 +37,7 @@
 
         <div>
           <a href="${base}index.html" class="brand">
-            <img src="${base}assets/images/logo.png" alt="Velvora Logo">
+            <img src="${base}assets/images/logo.jpg" alt="Velvora Logo">
           </a>
           <p class="footer-note" style="margin-top:16px">A little French patisserie magic, baked fresh and shared with love.</p>
         </div>
