@@ -27,6 +27,8 @@
               <input name="search" aria-label="Search croissants" placeholder="Find a treat…">
               <button aria-label="Search">⌕</button>
             </form>
+             <a class="account-link" id="account-link" href="${base}pages/login.html">Account</a>
+             <a class="cart-link" aria-label="Cart" href="${base}pages/cart.html">🛒<span class="cart-count">0</span></a>
           </div>
         </div></header>`;
     }
