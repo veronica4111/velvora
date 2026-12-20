@@ -17,6 +17,13 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
+    VelvoraStore.saveMessage({
+      id: "msg-" + Date.now(),
+      name: document.getElementById("contact-name").value.trim(),
+      email: email.toLowerCase(),
+      message: document.getElementById("contact-message-input").value.trim(),
+      date: new Date().toISOString(),
+    });
     msg.className = "notice notice--success";
     msg.textContent = "Thank you! Your message has been received.";
     form.reset();

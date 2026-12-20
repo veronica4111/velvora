@@ -21,6 +21,7 @@
             <a class="${active("shop.html")}" href="${base}pages/shop.html">Shop</a>
             <a class="${active("about.html")}" href="${base}pages/about.html">About</a>
             <a class="${active("contact.html")}" href="${base}pages/contact.html">Contact</a>
+            <a class="dashboard-nav ${active("admin.html")}" href="${base}pages/admin.html" hidden>Dashboard</a>
           </nav>
           <div class="header-actions">
             <form class="search-form" action="${base}pages/shop.html">
@@ -89,6 +90,8 @@
       }
 
       var s = VelvoraStore.getSession();
+      var dashboardLink = document.querySelector(".dashboard-nav");
+      if (dashboardLink) dashboardLink.hidden = !s || s.role !== "admin";
       var link = document.getElementById("account-link");
       var slot = document.getElementById("account-slot");
 
@@ -150,10 +153,9 @@
       nf.addEventListener("submit", function (e) {
         e.preventDefault();
         var msg = document.getElementById("newsletter-message");
-
-        if (msg) {
-          msg.textContent = "Thanks for subscribing!";
-        }
+        var email = document.getElementById("newsletter-email").value.trim().toLowerCase();
+        var added = VelvoraStore.saveSubscriber(email, new Date().toISOString());
+        if (msg) msg.textContent = added ? "Thanks for subscribing!" : "You’re already subscribed.";
 
         nf.reset();
       });
@@ -174,14 +176,50 @@
     var store = VelvoraStore;
     var onPages = location.pathname.toLowerCase().indexOf("/pages/") >= 0;
 
-    return `<article class="card">
-      <a href="${onPages ? "" : "pages/"}product-${encodeURIComponent(product.id)}.html">
+    return `<article class="card" data-id="${store.escapeHTML(product.id)}" data-name="${store.escapeHTML(product.name)}" data-category="${store.escapeHTML(product.category)}" data-price="${Number(product.price)}" data-search="${store.escapeHTML((product.name + " " + product.description + " " + product.category).toLowerCase())}">
+      <a href="${onPages ? "" : "pages/"}${product.isAddition ? "product.html?id=" + encodeURIComponent(product.id) : "product-" + encodeURIComponent(product.id) + ".html"}">
         <img class="card-img" data-fallback src="${onPages ? "../assets/images/" : "assets/images/"}${store.escapeHTML(product.image)}" alt="${store.escapeHTML(product.name)}" loading="lazy">
         <div class="card-body"><span class="card-cat">${store.escapeHTML(product.category)}</span><h3>${store.escapeHTML(product.name)}</h3><div class="card-price">${product.price} EGP</div></div>
       </a>
       <div class="card-body card-footer"><button class="button" data-add="${store.escapeHTML(product.id)}">Add to Cart</button></div>
     </article>`;
   };
+
+  window.syncProductCards = function () {
+    if (!window.VelvoraStore || !window.PRODUCTS) return;
+    var pagesContext = location.pathname.toLowerCase().indexOf("/pages/") >= 0;
+    var catalog = VelvoraStore.getProducts();
+    document.querySelectorAll("article.card[data-id]").forEach(function (card) {
+      var product = catalog.find(function (item) { return item.id === card.dataset.id; });
+      if (!product) return;
+      card.hidden = product.isActive === false;
+      card.dataset.name = product.name;
+      card.dataset.category = product.category;
+      card.dataset.price = product.price;
+      card.dataset.search = (product.name + " " + product.description + " " + product.category).toLowerCase();
+      var link = card.querySelector("a");
+      if (link) {
+        link.href = onProductPage(product.id, product.isAddition, pagesContext);
+        var image = link.querySelector("img");
+        if (image) {
+          image.src = (location.pathname.toLowerCase().indexOf("/pages/") >= 0 ? "../assets/images/" : "assets/images/") + VelvoraStore.escapeHTML(product.image);
+          image.alt = VelvoraStore.escapeHTML(product.name);
+        }
+        var cat = link.querySelector(".card-cat");
+        var title = link.querySelector("h3");
+        var price = link.querySelector(".card-price");
+        if (cat) cat.textContent = product.category;
+        if (title) title.textContent = product.name;
+        if (price) price.textContent = product.price + " EGP";
+      }
+      var add = card.querySelector("[data-add]");
+      if (add) add.dataset.add = product.id;
+    });
+  };
+
+  function onProductPage(id, isAddition, onPages) {
+    return (onPages ? "" : "pages/") + (isAddition ? "product.html?id=" + encodeURIComponent(id) : "product-" + encodeURIComponent(id) + ".html");
+  }
 
   document.addEventListener("click", function (event) {
     var add = event.target.closest("[data-add]");
@@ -208,4 +246,8 @@
     },
     true,
   );
+
+  document.addEventListener("DOMContentLoaded", function () {
+    window.syncProductCards();
+  });
 })();

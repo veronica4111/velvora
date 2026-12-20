@@ -10,18 +10,22 @@ Open `index.html` in a modern browser. The site can also be served from this fol
 
 - Home page with featured products and links to the shop.
 - Product catalog with category, text, and maximum-price filters, plus sorting by price or name.
-- Individual product pages with image galleries and quantity selection.
+- Individual product pages with product details and quantity selection.
 - Cart with quantity controls, removal, and a free-delivery threshold for orders over 500 EGP.
 - Checkout form that validates delivery details and records a simulated order.
 - Demo registration, login, and logout flows.
 - About and contact pages. The contact form displays a local confirmation; it does not send a message to a server.
 - Shared header/footer, responsive navigation, toast notifications, and fallback product images.
 
+## Admin demo
+
+The demo admin dashboard is available at `pages/admin.html` after registering or logging in with the Admin account type. Demo Admin IDs are `VLV-ADMIN-001` and `VLV-ADMIN-002`. Role checks and dashboard data use browser localStorage only; this is a demonstration and does not provide real access security.
+
 ## Project layout
 
 ```text
 index.html                 Home page
-pages/                     Shop, product, cart, checkout, account, about, and contact pages
+pages/                     Shop, product, cart, checkout, login, registration, about, and contact pages
 css/                       Global, shared component, and page-specific styles
 js/components.js           Shared header/footer, product cards, notifications, and UI behavior
 js/storage.js              Browser storage for cart, demo accounts/session, and orders
@@ -31,6 +35,7 @@ assets/images/             Product photography, artwork, logo, and fallback imag
 assets/croissants/         Plain-croissant gallery images
 assets/icons/              Interface icons
 products-reference.json    Product reference data
+database/                  SQLite schema, seed data, ERD, and documentation
 ```
 
 The product grid on `pages/shop.html` is currently written directly into that page; its category counts and product entries should be kept in sync with `js/data/products.js` when the catalog changes.

@@ -1,6 +1,9 @@
 document.addEventListener("DOMContentLoaded", function () {
   var root = document.getElementById("checkout-root");
-  var cart = VelvoraStore.getCart();
+  var catalog = VelvoraStore.getProducts();
+  var cart = VelvoraStore.getCart().filter(function (row) {
+    return catalog.some(function (product) { return product.id === row.id && product.isActive; });
+  });
 
   if (!root) {
     return;
@@ -8,10 +11,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function totals() {
     var sub = cart.reduce(function (n, r) {
-      var p = PRODUCTS.find(function (x) {
+      var p = catalog.find(function (x) {
         return x.id === r.id;
       });
-      return n + (p ? p.price * r.qty : 0);
+      return n + (p && p.isActive ? p.price * r.qty : 0);
     }, 0);
 
     return {
@@ -48,10 +51,10 @@ document.addEventListener("DOMContentLoaded", function () {
     <button class="button" type="submit">Place Order · ${t.total} EGP</button>
   </form><aside class="checkout-summary"><h2>Your order</h2>${cart
     .map(function (r) {
-      var p = PRODUCTS.find(function (x) {
+      var p = catalog.find(function (x) {
         return x.id === r.id;
       });
-      return p
+      return p && p.isActive
         ? `<div class="summary-line"><span>${VelvoraStore.escapeHTML(p.name)} × ${r.qty}</span><span>${p.price * r.qty} EGP</span></div>`
         : "";
     })
@@ -123,7 +126,14 @@ document.addEventListener("DOMContentLoaded", function () {
         city: document.getElementById("city").value.trim(),
       },
       payment: form.querySelector('[name=payment]:checked').value,
-      items: cart,
+      notes: document.getElementById("notes").value.trim(),
+      subtotal: t.sub,
+      deliveryFee: t.delivery,
+      status: "pending",
+      items: cart.map(function (row) {
+        var product = catalog.find(function (item) { return item.id === row.id; });
+        return product ? { id: row.id, qty: row.qty, name: product.name, unitPrice: product.price } : null;
+      }).filter(Boolean),
       total: t.total,
     };
 

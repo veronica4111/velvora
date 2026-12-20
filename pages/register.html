@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="../css/global.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/auth.css">
+    <link rel="stylesheet" href="../css/account-type.css">
 </head>
 
 <body>
@@ -19,6 +20,10 @@
         <form class="auth-card" id="register-form" novalidate><span class="eyebrow">Join our table</span>
             <h1>Create account</h1>
             <div id="auth-message" class="error-text" aria-live="polite"></div>
+            <fieldset class="account-type"><legend>Account type</legend>
+                <label><input type="radio" name="account-type" value="customer" checked> Customer</label>
+                <label><input type="radio" name="account-type" value="admin"> Admin</label>
+            </fieldset>
             <div class="form-field"><label for="name">Full name</label><input id="name" required autocomplete="name">
             </div>
             <div class="form-field"><label for="email">Email</label><input id="email" type="email" required
@@ -28,7 +33,9 @@
                         class="show-password" aria-label="Show password">Show</button></div>
             </div>
             <div class="form-field"><label for="confirm-password">Confirm password</label><input id="confirm-password"
-                    type="password" required></div><button class="button" type="submit">Create Account</button>
+                    type="password" required></div>
+            <div class="form-field admin-id-field" id="admin-id-wrap" hidden><label for="admin-id">Admin ID</label><input id="admin-id" autocomplete="off" disabled><small class="error-text"></small></div>
+            <button class="button" type="submit">Create Account</button>
             <p>Already registered? <a class="text-link" href="login.html">Login</a></p><small
                 class="footer-note">Account storage is a front-end simulation only. Passwords will be handled securely
                 by the backend in Phase 2.</small>

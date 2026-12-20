@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Dashboard | Velvora</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container admin-page">
+    <div class="admin-heading">
+      <div><span class="eyebrow">Velvora operations</span><h1>Dashboard</h1><p>Orders, products, customers and messages in one place.</p></div>
+      <button class="button button--outline" type="button" id="load-demo">Load demo data</button>
+    </div>
+    <div id="admin-feedback" class="notice" role="status" aria-live="polite" hidden></div>
+    <section class="summary-grid" aria-label="Store summary" id="summary-cards"></section>
+    <div class="admin-toolbar">
+      <div class="admin-tabs" role="tablist" aria-label="Dashboard sections">
+        <button type="button" role="tab" id="tab-orders" aria-controls="panel-orders" aria-selected="true" data-tab="orders">Orders</button>
+        <button type="button" role="tab" id="tab-products" aria-controls="panel-products" aria-selected="false" data-tab="products">Products</button>
+        <button type="button" role="tab" id="tab-customers" aria-controls="panel-customers" aria-selected="false" data-tab="customers">Customers</button>
+        <button type="button" role="tab" id="tab-messages" aria-controls="panel-messages" aria-selected="false" data-tab="messages">Messages</button>
+        <button type="button" role="tab" id="tab-subscribers" aria-controls="panel-subscribers" aria-selected="false" data-tab="subscribers">Subscribers</button>
+      </div>
+    </div>
+    <section class="admin-panel" role="tabpanel" id="panel-orders" aria-labelledby="tab-orders">
+      <div class="panel-heading"><div><h2>Orders</h2><p>Review order details and update fulfillment status.</p></div>
+        <div class="panel-filters"><label for="order-search" class="sr-only">Search orders</label><input id="order-search" type="search" placeholder="Order number or customer">
+          <label for="order-status-filter" class="sr-only">Filter orders by status</label><select id="order-status-filter"><option value="all">All statuses</option></select></div>
+      </div><div id="orders-table"></div>
+    </section>
+    <section class="admin-panel" role="tabpanel" id="panel-products" aria-labelledby="tab-products" hidden>
+      <div class="panel-heading"><div><h2>Products</h2><p>Changes are saved as local overrides on the catalog.</p></div><button class="button" type="button" id="add-product">Add product</button></div>
+      <div id="products-table"></div>
+    </section>
+    <section class="admin-panel" role="tabpanel" id="panel-customers" aria-labelledby="tab-customers" hidden>
+      <div class="panel-heading"><div><h2>Customers</h2><p>Registered customer accounts. Passwords are never shown.</p></div></div><div id="customers-table"></div>
+    </section>
+    <section class="admin-panel" role="tabpanel" id="panel-messages" aria-labelledby="tab-messages" hidden>
+      <div class="panel-heading"><div><h2>Contact messages</h2><p>Newest messages appear first.</p></div></div><div id="messages-table"></div>
+    </section>
+    <section class="admin-panel" role="tabpanel" id="panel-subscribers" aria-labelledby="tab-subscribers" hidden>
+      <div class="panel-heading"><div><h2>Newsletter subscribers</h2><p>Subscriber addresses collected by the storefront form.</p></div></div><div id="subscribers-table"></div>
+    </section>
+  </main>
+  <dialog id="admin-dialog" aria-labelledby="dialog-title"><form method="dialog" class="dialog-close"><button class="icon-button" aria-label="Close dialog">×</button></form><h2 id="dialog-title"></h2><div id="dialog-content"></div><div class="dialog-actions" id="dialog-actions"></div></dialog>
+  <div id="site-footer"></div>
+  <script src="../js/data/products.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

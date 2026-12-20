@@ -7,12 +7,13 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     var cart = VelvoraStore.getCart();
+    var catalog = VelvoraStore.getProducts();
     var rows = cart
       .map(function (r) {
-        var p = PRODUCTS.find(function (x) {
+        var p = catalog.find(function (x) {
           return x.id === r.id;
         });
-        return p ? { p: p, qty: r.qty } : null;
+        return p && p.isActive ? { p: p, qty: r.qty } : null;
       })
       .filter(Boolean);
     var subtotal = rows.reduce(function (n, r) {
