@@ -12,8 +12,7 @@
     }
 
     if (header) {
-      header.innerHTML = `<div class="announcement">Free delivery on orders over 500 EGP! &nbsp;·&nbsp; <a href="#" data-nojump>Track Order</a> &nbsp;·&nbsp; <a href="#" data-nojump>Help</a> &nbsp;·&nbsp; <span id="account-slot"></span></div>
-        <header class="site-header"><div class="container header-inner">
+      header.innerHTML = `<header class="site-header"><div class="container header-inner">
           <a class="brand" href="${base}index.html"><img src="${base}assets/images/logo.jpg" alt="Velvora Logo">
           <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
           <nav class="main-nav" aria-label="Main navigation">
@@ -93,7 +92,6 @@
       var dashboardLink = document.querySelector(".dashboard-nav");
       if (dashboardLink) dashboardLink.hidden = !s || s.role !== "admin";
       var link = document.getElementById("account-link");
-      var slot = document.getElementById("account-slot");
 
       if (link) {
         link.textContent = s
@@ -106,13 +104,6 @@
         }
       }
 
-      if (slot) {
-        slot.innerHTML = s
-          ? '<a href="#" id="logout-link">' +
-            VelvoraStore.escapeHTML(s.name.split(" ")[0]) +
-            " · Logout</a>"
-          : "";
-      }
     }
 
     refresh();
@@ -132,14 +123,6 @@
         toggle.setAttribute("aria-expanded", String(open));
       });
     }
-
-    document.addEventListener("click", function (e) {
-      if (e.target.id === "logout-link" || e.target.closest("#logout-link")) {
-        e.preventDefault();
-        VelvoraStore.logout();
-        location.href = base + "index.html";
-      }
-    });
 
     var year = document.getElementById("year");
 
