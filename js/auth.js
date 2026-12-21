@@ -15,6 +15,12 @@ document.addEventListener("DOMContentLoaded", function () {
   var customerToggle = document.getElementById("show-customer-login");
   var loginMessage = document.getElementById("auth-message");
   var adminMessage = document.getElementById("admin-auth-message");
+  var requestedRedirect = new URLSearchParams(location.search).get("redirect");
+  var redirectTarget = ["checkout.html", "cart.html"].indexOf(requestedRedirect) >= 0 ? requestedRedirect : null;
+
+  if (redirectTarget && loginMessage) {
+    loginMessage.textContent = "Please log in to complete your order.";
+  }
 
   function setPending(form, pending) {
     var submit = form.querySelector('[type="submit"]');
@@ -71,7 +77,7 @@ document.addEventListener("DOMContentLoaded", function () {
           return;
         }
         await VelvoraStore.refreshSession();
-        location.href = "../index.html";
+        location.href = redirectTarget || "../index.html";
       } catch (error) {
         loginMessage.textContent = "Unable to sign in right now. Please try again.";
       } finally {

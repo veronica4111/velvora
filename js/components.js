@@ -151,17 +151,30 @@
     var nf = document.getElementById("newsletter-form");
 
     if (nf) {
-      nf.addEventListener("submit", function (e) {
+      nf.addEventListener("submit", async function (e) {
         e.preventDefault();
         var msg = document.getElementById("newsletter-message");
         var email = document.getElementById("newsletter-email").value.trim().toLowerCase();
-        var added = VelvoraStore.saveSubscriber(email, new Date().toISOString());
-        if (msg) msg.textContent = added ? "Thanks for subscribing!" : "You’re already subscribed.";
-
-        nf.reset();
+        var button = nf.querySelector('button[type="submit"]');
+        if (button) button.disabled = true;
+        try {
+          var result = await window.velvoraDb.from("newsletter_subscribers").insert({ email: email });
+          if (!result.error) {
+            if (msg) msg.textContent = "Thanks for subscribing!";
+            nf.reset();
+          } else if (result.error.code === "23505") {
+            if (msg) msg.textContent = "You’re already subscribed.";
+            nf.reset();
+          } else if (msg) {
+            msg.textContent = "Something went wrong. Please try again.";
+          }
+        } catch (error) {
+          if (msg) msg.textContent = "Something went wrong. Please try again.";
+        } finally {
+          if (button) button.disabled = false;
+        }
       });
     }
-
     document.querySelectorAll("img[data-fallback]").forEach(function (im) {
       im.addEventListener(
         "error",

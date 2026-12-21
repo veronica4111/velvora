@@ -32,8 +32,16 @@ function initializeCheckout(root) {
     return;
   }
 
+  var session = VelvoraStore.getSession();
+  if (!session) {
+    root.innerHTML = "";
+    location.replace("login.html?redirect=checkout.html");
+    return;
+  }
+
   var t = totals();
   root.innerHTML = `<div class="checkout-layout"><form id="checkout-form" class="checkout-form" novalidate>
+    <div id="checkout-message" class="notice notice--error" aria-live="polite" hidden></div>
     <h2>Your details</h2>
     <div class="form-field"><label for="full-name">Full name</label><input id="full-name" required autocomplete="name"><small class="error-text"></small></div>
     <div class="form-field"><label for="email">Email</label><input id="email" type="email" required autocomplete="email"><small class="error-text"></small></div>
@@ -56,8 +64,14 @@ function initializeCheckout(root) {
     <div class="summary-line"><strong>Total</strong><strong>${t.total} EGP</strong></div>
   </aside></div>`;
 
+  document.getElementById("full-name").value = session.name || "";
+  document.getElementById("email").value = session.email || "";
   var form = document.getElementById("checkout-form");
-  form.addEventListener("submit", function (e) {
+  var message = document.getElementById("checkout-message");
+  var submit = form.querySelector('[type="submit"]');
+  var submitLabel = submit.textContent;
+
+  form.addEventListener("submit", async function (e) {
     e.preventDefault();
     var ok = true;
 
@@ -93,27 +107,48 @@ function initializeCheckout(root) {
       return;
     }
 
-    var order = {
-      number: "VLV-" + Date.now().toString().slice(-7),
-      created: new Date().toISOString(),
-      customer: {
-        name: document.getElementById("full-name").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        phone: document.getElementById("phone").value.trim(),
-      },
-      notes: document.getElementById("notes").value.trim(),
-      status: "pending",
-      items: cart.map(function (row) {
-        var product = catalog.find(function (item) { return item.id === row.id; });
-        return product ? { id: row.id, qty: row.qty, name: product.name, unitPrice: product.price } : null;
-      }).filter(Boolean),
-      total: t.sub,
-    };
+    message.hidden = true;
+    submit.disabled = true;
+    submit.textContent = "Placing order…";
+    try {
+      var result = await window.velvoraDb.rpc("place_order", {
+        p_customer_name: document.getElementById("full-name").value.trim(),
+        p_customer_phone: document.getElementById("phone").value.trim(),
+        p_customer_email: document.getElementById("email").value.trim(),
+        p_notes: document.getElementById("notes").value.trim() || "",
+        p_items: cart.map(function (row) { return { product_id: row.id, quantity: row.qty }; }),
+      });
+      if (result.error) {
+        var errorText = String(result.error.message || "");
+        if (/log in/i.test(errorText) || Number(result.error.status) === 401) {
+          location.replace("login.html?redirect=checkout.html");
+          return;
+        }
+        message.textContent = errorText || "Your order could not be placed. Please try again.";
+        message.hidden = false;
+        submit.disabled = false;
+        submit.textContent = submitLabel;
+        return;
+      }
+      if (!result.data || !result.data.order_number || result.data.total === undefined || result.data.total === null) {
+        message.textContent = "Your order could not be placed. Please try again.";
+        message.hidden = false;
+        submit.disabled = false;
+        submit.textContent = submitLabel;
+        return;
+      }
 
-    VelvoraStore.saveOrder(order);
-    VelvoraStore.clearCart();
-    root.innerHTML = `<div class="notice notice--success">
-      <p>Order confirmed! Your order number is <b>${VelvoraStore.escapeHTML(order.number)}</b>. Show this number at the bakery to collect your order and pay at pick-up.</p>
-      <a class="button" href="../index.html">Back to home</a></div>`;
+      VelvoraStore.clearCart();
+      root.innerHTML = `<div class="notice notice--success"><h1>Order confirmed!</h1>
+        <h2>${VelvoraStore.escapeHTML(result.data.order_number)}</h2>
+        <p>Show this number at the bakery to collect your order and pay at pick-up. Please keep it.</p>
+        <p>Total: ${VelvoraStore.escapeHTML(result.data.total)} EGP</p>
+        <a class="button" href="../index.html">Back to home</a></div>`;
+    } catch (error) {
+      message.textContent = "Your order could not be placed. Please try again.";
+      message.hidden = false;
+      submit.disabled = false;
+      submit.textContent = submitLabel;
+    }
   });
 }
