@@ -11,8 +11,8 @@ Run locally with VS Code Live Server (`http://127.0.0.1:5500`), not `file://`. S
 - Home page with featured products and links to the shop.
 - Product catalog with category, text, and maximum-price filters, plus sorting by price or name.
 - Individual product pages with product details and quantity selection.
-- Cart with quantity controls, removal, and Supabase-configured delivery pricing.
-- Checkout form that validates delivery details and records a simulated order.
+- Cart with quantity controls and removal.
+- Checkout creates a pick-up order with an order number; payment happens at the bakery.
 - Demo registration, login, and logout flows.
 - About and contact pages. The contact form displays a local confirmation; it does not send a message to a server.
 - Shared header/footer, responsive navigation, toast notifications, and fallback product images.
@@ -37,13 +37,13 @@ products-reference.json    Product reference data
 database/                  Supabase PostgreSQL schema, functions, RLS policies, seed data, and setup notes
 ```
 
-Product catalog data and delivery settings load from the Supabase `products`, `categories`, and `store_settings` tables. See `database/README.md` for the SQL setup order.
+Product catalog data and store settings load from the Supabase `products`, `categories`, and `store_settings` tables. See `database/README.md` for the SQL setup order.
 
 ## Browser data and limitations
 
 Cart contents and simulated orders are stored in the browser's `localStorage` under `velvora_*` keys. Supabase Auth manages signed-in sessions. Clearing site data removes local cart and order data.
 
-Checkout does not charge a payment method or submit an order to a bakery; card fields are for interface demonstration only. The newsletter and contact forms currently store data locally and do not transmit it to the database.
+Orders, newsletter subscriptions, and contact messages currently store data locally and do not transmit to the database.
 
 ## Product images
 

@@ -25,9 +25,6 @@ function initializeCart(root) {
     var subtotal = rows.reduce(function (n, r) {
       return n + r.p.price * r.qty;
     }, 0);
-    var settings = VelvoraStore.getSettings();
-    var delivery = subtotal === 0 || subtotal > settings.free_delivery_threshold ? 0 : settings.delivery_fee;
-
     if (!rows.length) {
       root.innerHTML = '<div class="notice"><h2>Your basket is waiting for something lovely.</h2><a class="button" href="shop.html">Browse Shop</a></div>';
       return;
@@ -46,10 +43,8 @@ function initializeCart(root) {
       .join("")}<button class="text-link clear-cart" id="clear-cart">Clear cart</button></div>
       <aside class="summary"><h2>Order Summary</h2>
         <div class="summary-line"><span>Subtotal</span><span>${subtotal} EGP</span></div>
-        <div class="summary-line"><span>Delivery</span><span>${delivery ? delivery + " EGP" : "Free"}</span></div>
-        <div class="summary-line summary-total"><span>Total</span><span>${subtotal + delivery} EGP</span></div>
+        <div class="summary-line summary-total"><span>Total</span><span>${subtotal} EGP</span></div>
         <a class="button" href="checkout.html">Proceed to Checkout</a>
-        <p class="footer-note">Free delivery on orders over ${settings.free_delivery_threshold} EGP.</p>
       </aside></div>`;
   }
 

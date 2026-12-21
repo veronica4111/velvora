@@ -15,7 +15,7 @@ async function initializeAdmin() {
   }
   document.querySelector(".admin-page").hidden = false;
 
-  var statusValues = ["pending", "confirmed", "preparing", "out_for_delivery", "delivered", "cancelled"];
+  var statusValues = ["pending", "confirmed", "preparing", "ready_for_pickup", "picked_up", "cancelled"];
   var dialog = document.getElementById("admin-dialog");
   var feedback = document.getElementById("admin-feedback");
   var confirmAction = null;
@@ -65,14 +65,11 @@ async function initializeAdmin() {
       name: order.customer_name || c.name || "Guest",
       email: order.customer_email || c.email || "",
       phone: order.customer_phone || c.phone || order.customerPhone || "",
-      address: order.address || c.address || order.customerAddress || "",
-      city: order.city || c.city || order.customerCity || "",
     };
   }
   function orderNumber(order) { return order.number || order.order_number || "—"; }
   function orderStatus(order) { return statusValues.indexOf(order.status) >= 0 ? order.status : "pending"; }
   function orderTotal(order) { return order.total !== undefined ? order.total : order.total_amount; }
-  function orderPayment(order) { return order.payment || order.payment_method || "—"; }
   function itemName(item) { return item.name || item.product_name || item.id || item.product_id || "Item"; }
   function itemQty(item) { return Number(item.qty || item.quantity || 0); }
 
@@ -109,11 +106,11 @@ async function initializeAdmin() {
       return (statusFilter === "all" || status === statusFilter) &&
         (orderNumber(order).toLowerCase().indexOf(q) >= 0 || customer.name.toLowerCase().indexOf(q) >= 0);
     });
-    root.innerHTML = table(["Order", "Date", "Customer", "Phone", "City", "Payment", "Items", "Total", "Status", "Details"], visible.map(function (order) {
+    root.innerHTML = table(["Order", "Date", "Customer", "Phone", "Items", "Total", "Status", "Details"], visible.map(function (order) {
       var customer = getCustomer(order);
       var itemSummary = (order.items || []).map(function (item) { return itemName(item) + " × " + itemQty(item); }).join(", ");
       var options = statusValues.map(function (status) { return '<option value="' + status + '"' + (orderStatus(order) === status ? " selected" : "") + ">" + esc(status.replace(/_/g, " ")) + "</option>"; }).join("");
-      return '<tr class="order-row" tabindex="0" data-order-row="' + esc(orderNumber(order)) + '"><td><strong>' + esc(orderNumber(order)) + '</strong></td><td>' + formatDate(order.created || order.created_at) + '</td><td>' + esc(customer.name) + '</td><td>' + esc(customer.phone || "—") + '</td><td>' + esc(customer.city || "—") + '</td><td>' + esc(orderPayment(order)) + '</td><td>' + esc(itemSummary || "—") + '</td><td>' + money(orderTotal(order)) + '</td><td><label class="visually-hidden" for="status-' + esc(orderNumber(order)) + '">Status for ' + esc(orderNumber(order)) + '</label><select id="status-' + esc(orderNumber(order)) + '" data-order-status="' + esc(orderNumber(order)) + '">' + options + '</select></td><td><button type="button" class="small-button" data-order-details="' + esc(orderNumber(order)) + '">View</button></td></tr>';
+      return '<tr class="order-row" tabindex="0" data-order-row="' + esc(orderNumber(order)) + '"><td><strong>' + esc(orderNumber(order)) + '</strong></td><td>' + formatDate(order.created || order.created_at) + '</td><td>' + esc(customer.name) + '</td><td>' + esc(customer.phone || "—") + '</td><td>' + esc(itemSummary || "—") + '</td><td>' + money(orderTotal(order)) + '</td><td><label class="visually-hidden" for="status-' + esc(orderNumber(order)) + '">Status for ' + esc(orderNumber(order)) + '</label><select id="status-' + esc(orderNumber(order)) + '" data-order-status="' + esc(orderNumber(order)) + '">' + options + '</select></td><td><button type="button" class="small-button" data-order-details="' + esc(orderNumber(order)) + '">View</button></td></tr>';
     }), orders.length ? "No orders match these filters." : "No orders yet.");
   }
 
@@ -160,7 +157,7 @@ async function initializeAdmin() {
       var unit = item.unitPrice !== undefined ? item.unitPrice : item.unit_price;
       return "<li>" + esc(itemName(item)) + " × " + itemQty(item) + " — " + money(unit) + " each</li>";
     }).join("");
-    showDialog("Order " + number, '<div class="detail-grid"><p><strong>Customer</strong><br>' + esc(customer.name) + "</p><p><strong>Email</strong><br>" + esc(customer.email) + "</p><p><strong>Phone</strong><br>" + esc(customer.phone) + "</p><p><strong>City</strong><br>" + esc(customer.city) + "</p><p><strong>Address</strong><br>" + esc(customer.address) + "</p><p><strong>Payment</strong><br>" + esc(orderPayment(order)) + "</p><p><strong>Notes</strong><br>" + esc(order.notes || "—") + "</p><p><strong>Subtotal / Delivery / Total</strong><br>" + money(order.subtotal) + " / " + money(order.deliveryFee !== undefined ? order.deliveryFee : order.delivery_fee) + " / " + money(orderTotal(order)) + "</p></div><h3>Items</h3><ul>" + (lines || "<li>No line items saved.</li>") + "</ul>", '<button type="button" class="small-button" data-dialog-close>Close</button>');
+    showDialog("Order " + number, '<div class="detail-grid"><p><strong>Customer</strong><br>' + esc(customer.name) + "</p><p><strong>Email</strong><br>" + esc(customer.email) + "</p><p><strong>Phone</strong><br>" + esc(customer.phone) + "</p><p><strong>Notes</strong><br>" + esc(order.notes || "—") + "</p><p><strong>Total</strong><br>" + money(orderTotal(order)) + "</p></div><h3>Items</h3><ul>" + (lines || "<li>No line items saved.</li>") + "</ul>", '<button type="button" class="small-button" data-dialog-close>Close</button>');
   }
 
   function productForm(product) {
