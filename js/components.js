@@ -27,6 +27,7 @@
               <input name="search" aria-label="Search croissants" placeholder="Find a treat…">
               <button aria-label="Search">⌕</button>
             </form>
+             <a class="my-orders-link" id="my-orders-link" href="${base}pages/orders.html" hidden>My Orders</a>
              <a class="account-link" id="account-link" href="${base}pages/login.html">Account</a>
              <a class="cart-link" aria-label="Cart" href="${base}pages/cart.html">🛒<span class="cart-count">0</span></a>
           </div>
@@ -91,6 +92,8 @@
       var s = VelvoraStore.getSession();
       var dashboardLink = document.querySelector(".dashboard-nav");
       if (dashboardLink) dashboardLink.hidden = !s || s.role !== "admin";
+      var ordersLink = document.getElementById("my-orders-link");
+      if (ordersLink) ordersLink.hidden = !s;
       var link = document.getElementById("account-link");
 
       if (link) {

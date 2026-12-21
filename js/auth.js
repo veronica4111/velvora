@@ -16,10 +16,12 @@ document.addEventListener("DOMContentLoaded", function () {
   var loginMessage = document.getElementById("auth-message");
   var adminMessage = document.getElementById("admin-auth-message");
   var requestedRedirect = new URLSearchParams(location.search).get("redirect");
-  var redirectTarget = ["checkout.html", "cart.html"].indexOf(requestedRedirect) >= 0 ? requestedRedirect : null;
+  var redirectTarget = ["checkout.html", "cart.html", "orders.html"].indexOf(requestedRedirect) >= 0 ? requestedRedirect : null;
 
   if (redirectTarget && loginMessage) {
-    loginMessage.textContent = "Please log in to complete your order.";
+    loginMessage.textContent = redirectTarget === "orders.html"
+      ? "Please log in to view your orders."
+      : "Please log in to complete your order.";
   }
 
   function setPending(form, pending) {

@@ -30,6 +30,22 @@
   var settingsCache = { free_delivery_threshold: 500, delivery_fee: 50 };
   var sessionCache = null;
 
+  async function loadProductCache() {
+    var productResult = await window.velvoraDb.from("products")
+      .select("id, category_id, name, description, price, image, gallery, ingredients, allergens, best_seller, is_active, categories(name)");
+    if (productResult.error) throw productResult.error;
+    productCache = (productResult.data || []).map(function (row) {
+      return {
+        id: row.id, name: row.name,
+        category: row.categories ? row.categories.name : "",
+        price: Number(row.price), image: row.image,
+        gallery: row.gallery || [], description: row.description || "",
+        ingredients: row.ingredients || [], allergens: row.allergens || "",
+        bestSeller: !!row.best_seller, isActive: !!row.is_active,
+      };
+    });
+  }
+
   async function refreshSession() {
     sessionCache = null;
     var sessionResult = await window.velvoraDb.auth.getSession();
@@ -55,22 +71,10 @@
   }
   var ready = Promise.resolve().then(async function () {
     if (!window.velvoraDb) throw new Error("Supabase is not configured.");
-    var productResult = await window.velvoraDb.from("products")
-      .select("id, category_id, name, description, price, image, gallery, ingredients, allergens, best_seller, is_active, categories(name)");
-    if (productResult.error) throw productResult.error;
+    await loadProductCache();
     var settingsResult = await window.velvoraDb.from("store_settings")
       .select("key, value").in("key", ["free_delivery_threshold", "delivery_fee"]);
     if (settingsResult.error) throw settingsResult.error;
-    productCache = (productResult.data || []).map(function (row) {
-      return {
-        id: row.id, name: row.name,
-        category: row.categories ? row.categories.name : "",
-        price: Number(row.price), image: row.image,
-        gallery: row.gallery || [], description: row.description || "",
-        ingredients: row.ingredients || [], allergens: row.allergens || "",
-        bestSeller: !!row.best_seller, isActive: !!row.is_active,
-      };
-    });
     (settingsResult.data || []).forEach(function (row) {
       settingsCache[row.key] = Number(row.value);
     });
@@ -161,6 +165,21 @@
     ready: ready,
     getProducts: function () { return clone(productCache); },
     getSettings: function () { return Object.assign({}, settingsCache); },
+    reloadProducts: async function () {
+      await loadProductCache();
+      notify();
+    },
+    statusLabel: function (status) {
+      var labels = {
+        pending: "Received",
+        confirmed: "Confirmed",
+        preparing: "Being prepared",
+        ready_for_pickup: "Ready for pickup",
+        picked_up: "Picked up",
+        cancelled: "Cancelled",
+      };
+      return labels[status] || String(status || "");
+    },
     saveProduct: function (product) {
       var index = productCache.findIndex(function (item) { return item.id === product.id; });
       if (index < 0) productCache.push(Object.assign({}, product));
