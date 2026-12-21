@@ -1,4 +1,14 @@
 document.addEventListener("DOMContentLoaded", function () {
+  var grid = document.getElementById("shop-products");
+  if (grid) grid.innerHTML = '<p class="notice" role="status">Loading products...</p>';
+  VelvoraStore.ready.then(function () {
+    initializeShop();
+  }).catch(function () {
+    if (grid) grid.innerHTML = '<p class="notice" role="alert">Products could not be loaded. Please try again later.</p>';
+  });
+});
+
+function initializeShop() {
   var search = document.getElementById("shop-search");
   var sort = document.getElementById("shop-sort");
   var range = document.getElementById("price-filter");
@@ -81,4 +91,4 @@ document.addEventListener("DOMContentLoaded", function () {
   range.addEventListener("input", render);
   markCategory();
   render();
-});
+}

@@ -1,5 +1,12 @@
 document.addEventListener("DOMContentLoaded", function () {
   var root = document.getElementById("checkout-root");
+  if (root) root.innerHTML = '<div class="notice" role="status">Loading checkout...</div>';
+  VelvoraStore.ready.then(function () { initializeCheckout(root); }).catch(function () {
+    if (root) root.innerHTML = '<div class="notice" role="alert">Checkout could not be loaded. Please try again later.</div>';
+  });
+});
+
+function initializeCheckout(root) {
   var catalog = VelvoraStore.getProducts();
   var cart = VelvoraStore.getCart().filter(function (row) {
     return catalog.some(function (product) { return product.id === row.id && product.isActive; });
@@ -19,8 +26,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     return {
       sub: sub,
-      delivery: sub > 500 ? 0 : 50,
-      total: sub + (sub > 500 ? 0 : 50),
+      delivery: sub > VelvoraStore.getSettings().free_delivery_threshold ? 0 : VelvoraStore.getSettings().delivery_fee,
+      total: sub + (sub > VelvoraStore.getSettings().free_delivery_threshold ? 0 : VelvoraStore.getSettings().delivery_fee),
     };
   }
 
@@ -143,4 +150,4 @@ document.addEventListener("DOMContentLoaded", function () {
       <p>Thank you, ${VelvoraStore.escapeHTML(order.customer.name)}! Your order number is <strong>${order.number}</strong>.</p>
       <a class="button" href="../index.html">Back to home</a></div>`;
   });
-});
+}

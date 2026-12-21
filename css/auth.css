@@ -22,13 +22,6 @@
     margin-top: 12px
 }
 
-.remember {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 8px
-}
-
 .password-wrap {
     display: flex
 }
@@ -44,4 +37,14 @@
     padding: 0 12px;
     border-radius: 0 10px 10px 0;
     color: var(--deep)
+}
+
+.auth-mode-switch {
+    display: block;
+    margin: 12px auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
 }

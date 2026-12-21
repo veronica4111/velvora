@@ -11,7 +11,6 @@
     <link rel="stylesheet" href="../css/global.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/auth.css">
-    <link rel="stylesheet" href="../css/account-type.css">
 </head>
 
 <body>
@@ -20,22 +19,31 @@
         <form class="auth-card" id="login-form" novalidate><span class="eyebrow">Welcome back</span>
             <h1>Login</h1>
             <div id="auth-message" class="error-text" aria-live="polite"></div>
-            <fieldset class="account-type"><legend>Account type</legend>
-                <label><input type="radio" name="account-type" value="customer" checked> Customer</label>
-                <label><input type="radio" name="account-type" value="admin"> Admin</label>
-            </fieldset>
             <div class="form-field"><label for="email">Email</label><input id="email" type="email" required></div>
             <div class="form-field password-field"><label for="password">Password</label>
                 <div class="password-wrap"><input id="password" type="password" required><button type="button"
                         class="show-password" aria-label="Show password">Show</button></div>
-            </div><div class="form-field admin-id-field" id="admin-id-wrap" hidden><label for="admin-id">Admin ID</label><input id="admin-id" autocomplete="off" disabled><small class="error-text"></small></div>
-            <label class="remember"><input type="checkbox" id="remember"> Remember me</label><button
-                class="button" type="submit">Login</button>
+            </div><button class="button" type="submit">Login</button>
             <p>New to Velvora? <a class="text-link" href="register.html">Create an account</a></p>
+            <button type="button" class="text-link auth-mode-switch" id="show-admin-login" aria-controls="admin-login-form" aria-expanded="false">Login as Admin</button>
+        </form>
+        <form class="auth-card admin-auth-card" id="admin-login-form" hidden novalidate><span class="eyebrow">Staff access</span>
+            <h1>Admin login</h1>
+            <div id="admin-auth-message" class="error-text" aria-live="polite"></div>
+            <div class="form-field"><label for="admin-email">Email</label><input id="admin-email" type="email" required autocomplete="email"></div>
+            <div class="form-field password-field"><label for="admin-password">Password</label>
+                <div class="password-wrap"><input id="admin-password" type="password" required autocomplete="current-password"><button type="button" class="show-password" aria-label="Show password">Show</button></div>
+            </div>
+            <div class="form-field"><label for="admin-id">Admin ID</label><input id="admin-id" required autocomplete="off"></div>
+            <button class="button" type="submit">Login as Admin</button>
+            <button type="button" class="text-link auth-mode-switch" id="show-customer-login">Back to customer login</button>
         </form>
     </main>
     <div id="site-footer"></div>
-    <script src="../js/storage.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/storage.js"></script>
     <script src="../js/components.js"></script>
     <script src="../js/auth.js"></script>
 </body>

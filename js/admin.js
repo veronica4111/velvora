@@ -1,4 +1,13 @@
 document.addEventListener("DOMContentLoaded", function () {
+  var feedback = document.getElementById("admin-feedback");
+  if (feedback) { feedback.hidden = false; feedback.textContent = "Loading dashboard..."; }
+  initializeAdmin().catch(function () {
+    if (feedback) { feedback.hidden = false; feedback.className = "notice admin-feedback-error"; feedback.textContent = "Dashboard data could not be loaded. Please try again later."; }
+  });
+});
+
+async function initializeAdmin() {
+  await VelvoraStore.ready;
   var session = VelvoraStore.getSession();
   if (!session || session.role !== "admin") {
     location.replace("login.html?notice=admin-required");
@@ -278,4 +287,4 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   renderAll();
-});
+}

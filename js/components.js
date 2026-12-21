@@ -95,19 +95,37 @@
 
       if (link) {
         link.textContent = s
-          ? "Hi, " + VelvoraStore.escapeHTML(s.name.split(" ")[0])
+          ? "Hi, " + s.name.split(" ")[0]
           : "Account";
         link.href = s ? "#" : "../pages/login.html";
 
         if (!inPages && !s) {
           link.href = "pages/login.html";
         }
+        if (!link.dataset.logoutHandler) {
+          link.dataset.logoutHandler = "true";
+          link.addEventListener("click", async function (event) {
+            if (!VelvoraStore.getSession()) return;
+            event.preventDefault();
+            if (!window.confirm("Log out of Velvora?")) return;
+            try {
+              await VelvoraStore.logout();
+              location.href = base + "index.html";
+            } catch (error) {
+              showToast("Could not log out. Please try again.");
+            }
+          });
+        }
       }
 
     }
 
-    refresh();
-    document.addEventListener("velvora:change", refresh);
+    VelvoraStore.ready.then(refresh).catch(function () {
+      if (window.showToast) showToast("Store data could not be loaded. Please refresh the page.");
+    });
+    document.addEventListener("velvora:change", function () {
+      VelvoraStore.ready.then(refresh);
+    });
     document.querySelectorAll("[data-nojump]").forEach(function (a) {
       a.addEventListener("click", function (e) {
         e.preventDefault();
@@ -158,10 +176,12 @@
   window.renderProductCard = function (product) {
     var store = VelvoraStore;
     var onPages = location.pathname.toLowerCase().indexOf("/pages/") >= 0;
+    var image = String(product.image || "placeholder.svg");
+    var imageUrl = (onPages ? "../assets/" : "assets/") + (image.indexOf("../") === 0 ? image.slice(3) : "images/" + image);
 
     return `<article class="card" data-id="${store.escapeHTML(product.id)}" data-name="${store.escapeHTML(product.name)}" data-category="${store.escapeHTML(product.category)}" data-price="${Number(product.price)}" data-search="${store.escapeHTML((product.name + " " + product.description + " " + product.category).toLowerCase())}">
-      <a href="${onPages ? "" : "pages/"}${product.isAddition ? "product.html?id=" + encodeURIComponent(product.id) : "product-" + encodeURIComponent(product.id) + ".html"}">
-        <img class="card-img" data-fallback src="${onPages ? "../assets/images/" : "assets/images/"}${store.escapeHTML(product.image)}" alt="${store.escapeHTML(product.name)}" loading="lazy">
+      <a href="${onPages ? "" : "pages/"}product.html?id=${encodeURIComponent(product.id)}">
+        <img class="card-img" data-fallback src="${store.escapeHTML(imageUrl)}" alt="${store.escapeHTML(product.name)}" loading="lazy">
         <div class="card-body"><span class="card-cat">${store.escapeHTML(product.category)}</span><h3>${store.escapeHTML(product.name)}</h3><div class="card-price">${product.price} EGP</div></div>
       </a>
       <div class="card-body card-footer"><button class="button" data-add="${store.escapeHTML(product.id)}">Add to Cart</button></div>
@@ -169,7 +189,8 @@
   };
 
   window.syncProductCards = function () {
-    if (!window.VelvoraStore || !window.PRODUCTS) return;
+    if (!window.VelvoraStore) return Promise.resolve();
+    return VelvoraStore.ready.then(function () {
     var pagesContext = location.pathname.toLowerCase().indexOf("/pages/") >= 0;
     var catalog = VelvoraStore.getProducts();
     document.querySelectorAll("article.card[data-id]").forEach(function (card) {
@@ -182,10 +203,11 @@
       card.dataset.search = (product.name + " " + product.description + " " + product.category).toLowerCase();
       var link = card.querySelector("a");
       if (link) {
-        link.href = onProductPage(product.id, product.isAddition, pagesContext);
+        link.href = onProductPage(product.id, pagesContext);
         var image = link.querySelector("img");
         if (image) {
-          image.src = (location.pathname.toLowerCase().indexOf("/pages/") >= 0 ? "../assets/images/" : "assets/images/") + VelvoraStore.escapeHTML(product.image);
+          var path = String(product.image || "placeholder.svg");
+          image.src = (pagesContext ? "../assets/" : "assets/") + (path.indexOf("../") === 0 ? path.slice(3) : "images/" + path);
           image.alt = VelvoraStore.escapeHTML(product.name);
         }
         var cat = link.querySelector(".card-cat");
@@ -198,10 +220,11 @@
       var add = card.querySelector("[data-add]");
       if (add) add.dataset.add = product.id;
     });
+    });
   };
 
-  function onProductPage(id, isAddition, onPages) {
-    return (onPages ? "" : "pages/") + (isAddition ? "product.html?id=" + encodeURIComponent(id) : "product-" + encodeURIComponent(id) + ".html");
+  function onProductPage(id, onPages) {
+    return (onPages ? "" : "pages/") + "product.html?id=" + encodeURIComponent(id);
   }
 
   document.addEventListener("click", function (event) {
@@ -231,6 +254,8 @@
   );
 
   document.addEventListener("DOMContentLoaded", function () {
-    window.syncProductCards();
+    window.syncProductCards().catch(function () {
+      if (window.showToast) showToast("Products could not be loaded. Please refresh the page.");
+    });
   });
 })();

@@ -26,29 +26,63 @@
     return JSON.parse(JSON.stringify(value));
   }
 
-  function products() {
-    var base = clone(window.PRODUCTS || []);
-    var overrides = read("product_overrides", {});
-    var additions = read("product_additions", []);
-    return base.map(function (product) {
-      var merged = Object.assign({}, product, overrides[product.id] || {});
-      merged.isActive = merged.isActive !== false;
-      merged.isAddition = false;
-      return merged;
-    }).concat(additions.map(function (product) {
-      var merged = Object.assign({}, product, overrides[product.id] || {});
-      merged.isActive = merged.isActive !== false;
-      merged.isAddition = true;
-      return merged;
-    }));
+  var productCache = [];
+  var settingsCache = { free_delivery_threshold: 500, delivery_fee: 50 };
+  var sessionCache = null;
+
+  async function refreshSession() {
+    sessionCache = null;
+    var sessionResult = await window.velvoraDb.auth.getSession();
+    if (sessionResult.error) throw sessionResult.error;
+    var authSession = sessionResult.data.session;
+    if (!authSession) {
+      notify();
+      return null;
+    }
+
+    var user = authSession.user;
+    var profileResult = await window.velvoraDb.from("profiles")
+      .select("full_name").eq("id", user.id).single();
+    if (profileResult.error) throw profileResult.error;
+    var adminResult = await window.velvoraDb.rpc("is_admin");
+    sessionCache = {
+      name: profileResult.data.full_name || (user.user_metadata && user.user_metadata.full_name) || "",
+      email: user.email || "",
+      role: !adminResult.error && adminResult.data === true ? "admin" : "customer",
+    };
+    notify();
+    return Object.assign({}, sessionCache);
   }
+  var ready = Promise.resolve().then(async function () {
+    if (!window.velvoraDb) throw new Error("Supabase is not configured.");
+    var productResult = await window.velvoraDb.from("products")
+      .select("id, category_id, name, description, price, image, gallery, ingredients, allergens, best_seller, is_active, categories(name)");
+    if (productResult.error) throw productResult.error;
+    var settingsResult = await window.velvoraDb.from("store_settings")
+      .select("key, value").in("key", ["free_delivery_threshold", "delivery_fee"]);
+    if (settingsResult.error) throw settingsResult.error;
+    productCache = (productResult.data || []).map(function (row) {
+      return {
+        id: row.id, name: row.name,
+        category: row.categories ? row.categories.name : "",
+        price: Number(row.price), image: row.image,
+        gallery: row.gallery || [], description: row.description || "",
+        ingredients: row.ingredients || [], allergens: row.allergens || "",
+        bestSeller: !!row.best_seller, isActive: !!row.is_active,
+      };
+    });
+    (settingsResult.data || []).forEach(function (row) {
+      settingsCache[row.key] = Number(row.value);
+    });
+    await refreshSession();
+  });
 
   function notify() {
     document.dispatchEvent(new Event("velvora:change"));
   }
 
   // Data-service boundary: browser keys map to users, carts/cart_items, orders/order_items,
-  // contact_messages, newsletter_subscribers, and products in the planned SQLite contract.
+  // contact_messages, newsletter_subscribers, and the Supabase product catalog.
   // Checkout keeps its existing camelCase JSON shape (deliveryFee/unitPrice) for this frontend demo.
   window.VelvoraStore = {
     getCart: cart,
@@ -94,32 +128,18 @@
       notify();
     },
     getCartCount: function () {
-      if (!window.PRODUCTS) {
-        return cart().reduce(function (a, x) { return a + x.qty; }, 0);
-      }
-      var catalog = products();
       return cart().reduce(function (a, x) {
-        var product = catalog.find(function (item) { return item.id === x.id && item.isActive; });
+        var product = productCache.find(function (item) { return item.id === x.id && item.isActive; });
         return a + (product ? x.qty : 0);
       }, 0);
     },
-    getUsers: function () {
-      return read("users", []);
-    },
-    saveUser: function (user) {
-      var a = read("users", []);
-      a.push(user);
-      write("users", a);
-    },
-    getSession: function () {
-      return read("session", null);
-    },
-    setSession: function (user) {
-      write("session", user);
-      notify();
-    },
-    logout: function () {
-      write("session", null);
+    getUsers: function () { return []; },
+    getSession: function () { return sessionCache ? Object.assign({}, sessionCache) : null; },
+    refreshSession: refreshSession,
+    logout: async function () {
+      var result = await window.velvoraDb.auth.signOut();
+      if (result.error) throw result.error;
+      sessionCache = null;
       notify();
     },
     getOrders: function () {
@@ -138,20 +158,13 @@
       write("orders", orders);
       return true;
     },
-    getProducts: products,
+    ready: ready,
+    getProducts: function () { return clone(productCache); },
+    getSettings: function () { return Object.assign({}, settingsCache); },
     saveProduct: function (product) {
-      var base = window.PRODUCTS || [];
-      var isExisting = base.some(function (item) { return item.id === product.id; });
-      if (isExisting) {
-        var overrides = read("product_overrides", {});
-        overrides[product.id] = Object.assign({}, overrides[product.id] || {}, product);
-        write("product_overrides", overrides);
-      } else {
-        var additions = read("product_additions", []);
-        var index = additions.findIndex(function (item) { return item.id === product.id; });
-        if (index < 0) additions.push(product); else additions[index] = Object.assign({}, additions[index], product);
-        write("product_additions", additions);
-      }
+      var index = productCache.findIndex(function (item) { return item.id === product.id; });
+      if (index < 0) productCache.push(Object.assign({}, product));
+      else productCache[index] = Object.assign({}, productCache[index], product);
       return true;
     },
     getMessages: function () { return read("messages", []); },
@@ -207,4 +220,15 @@
       });
     },
   };
+
+  if (window.velvoraDb && window.velvoraDb.auth) {
+    window.velvoraDb.auth.onAuthStateChange(function () {
+      setTimeout(function () {
+        refreshSession().catch(function () {
+          sessionCache = null;
+          notify();
+        });
+      }, 0);
+    });
+  }
 })();
