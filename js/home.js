@@ -7,6 +7,6 @@ document.addEventListener("DOMContentLoaded", function () {
       return p.bestSeller && p.isActive;
     }).map(renderProductCard).join("");
   }).catch(function () {
-    if (grid) grid.innerHTML = '<p class="notice" role="alert">Products could not be loaded. Please try again later.</p>';
+    if (grid) grid.innerHTML = '<p class="notice notice--error" role="alert">Products could not be loaded. Please try again later.</p>';
   });
 });

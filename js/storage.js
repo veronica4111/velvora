@@ -2,6 +2,9 @@
   "use strict";
 
   var key = "velvora_";
+  ["users", "session", "orders", "messages", "subscribers", "product_overrides", "product_additions"].forEach(function (name) {
+    try { localStorage.removeItem(key + name); } catch (e) {}
+  });
 
   function read(name, fallback) {
     try {
@@ -27,8 +30,16 @@
   }
 
   var productCache = [];
-  var settingsCache = { free_delivery_threshold: 500, delivery_fee: 50 };
   var sessionCache = null;
+  var sessionWarning = "";
+
+  function productImageUrl(value, inPages) {
+    var path = String(value || "").trim();
+    if (/^https:\/\//i.test(path)) return path;
+    if (!path) path = "placeholder.svg";
+    var assets = inPages ? "../assets/" : "assets/";
+    return assets + (path.indexOf("../croissants/") === 0 ? "croissants/" + path.slice("../croissants/".length) : "images/" + path);
+  }
 
   async function loadProductCache() {
     var productResult = await window.velvoraDb.from("products")
@@ -48,6 +59,7 @@
 
   async function refreshSession() {
     sessionCache = null;
+    sessionWarning = "";
     var sessionResult = await window.velvoraDb.auth.getSession();
     if (sessionResult.error) throw sessionResult.error;
     var authSession = sessionResult.data.session;
@@ -61,6 +73,10 @@
       .select("full_name").eq("id", user.id).single();
     if (profileResult.error) throw profileResult.error;
     var adminResult = await window.velvoraDb.rpc("is_admin");
+    if (adminResult.error) {
+      console.error("Could not verify admin access.", adminResult.error);
+      sessionWarning = "Your account is signed in, but staff access could not be verified. Please retry or contact an administrator.";
+    }
     sessionCache = {
       name: profileResult.data.full_name || (user.user_metadata && user.user_metadata.full_name) || "",
       email: user.email || "",
@@ -72,12 +88,6 @@
   var ready = Promise.resolve().then(async function () {
     if (!window.velvoraDb) throw new Error("Supabase is not configured.");
     await loadProductCache();
-    var settingsResult = await window.velvoraDb.from("store_settings")
-      .select("key, value").in("key", ["free_delivery_threshold", "delivery_fee"]);
-    if (settingsResult.error) throw settingsResult.error;
-    (settingsResult.data || []).forEach(function (row) {
-      settingsCache[row.key] = Number(row.value);
-    });
     await refreshSession();
   });
 
@@ -85,9 +95,6 @@
     document.dispatchEvent(new Event("velvora:change"));
   }
 
-  // Data-service boundary: browser keys map to users, carts/cart_items, orders/order_items,
-  // contact_messages, newsletter_subscribers, and the Supabase product catalog.
-  // Checkout keeps a compact camelCase order shape for the local pickup-order demo.
   window.VelvoraStore = {
     getCart: cart,
     addToCart: function (id, qty) {
@@ -137,8 +144,12 @@
         return a + (product ? x.qty : 0);
       }, 0);
     },
-    getUsers: function () { return []; },
     getSession: function () { return sessionCache ? Object.assign({}, sessionCache) : null; },
+    takeSessionWarning: function () {
+      var warning = sessionWarning;
+      sessionWarning = "";
+      return warning;
+    },
     refreshSession: refreshSession,
     logout: async function () {
       var result = await window.velvoraDb.auth.signOut();
@@ -146,25 +157,9 @@
       sessionCache = null;
       notify();
     },
-    getOrders: function () {
-      return read("orders", []);
-    },
-    saveOrder: function (order) {
-      var a = read("orders", []);
-      a.push(order);
-      write("orders", a);
-    },
-    updateOrderStatus: function (number, status) {
-      var orders = read("orders", []);
-      var order = orders.find(function (item) { return item.number === number || item.order_number === number; });
-      if (!order) return false;
-      order.status = status;
-      write("orders", orders);
-      return true;
-    },
     ready: ready,
     getProducts: function () { return clone(productCache); },
-    getSettings: function () { return Object.assign({}, settingsCache); },
+    productImageUrl: productImageUrl,
     reloadProducts: async function () {
       await loadProductCache();
       notify();
@@ -179,53 +174,6 @@
         cancelled: "Cancelled",
       };
       return labels[status] || String(status || "");
-    },
-    saveProduct: function (product) {
-      var index = productCache.findIndex(function (item) { return item.id === product.id; });
-      if (index < 0) productCache.push(Object.assign({}, product));
-      else productCache[index] = Object.assign({}, productCache[index], product);
-      return true;
-    },
-    getMessages: function () { return read("messages", []); },
-    saveMessage: function (message) {
-      var messages = read("messages", []);
-      messages.push(message);
-      write("messages", messages);
-    },
-    deleteMessage: function (id) {
-      write("messages", read("messages", []).filter(function (item) { return item.id !== id; }));
-    },
-    getSubscribers: function () { return read("subscribers", []); },
-    saveSubscriber: function (email, date) {
-      email = String(email || "").trim().toLowerCase();
-      if (!email) return false;
-      var subscribers = read("subscribers", []);
-      if (subscribers.some(function (item) { return String(typeof item === "string" ? item : item.email).toLowerCase() === email; })) return false;
-      subscribers.push({ email: email, subscribedAt: date || new Date().toISOString() });
-      write("subscribers", subscribers);
-      return true;
-    },
-    deleteSubscriber: function (email) {
-      write("subscribers", read("subscribers", []).filter(function (item) { return (typeof item === "string" ? item : item.email) !== email; }));
-    },
-    loadDemoData: function () {
-      var orders = read("orders", []);
-      var demoRows = [
-        { number: "VLV-DEMO-001", created: "2026-12-01T10:00:00.000Z", customer: { name: "Demo Customer", email: "demo.customer@example.test", phone: "01012345678" }, notes: "", items: [{ id: "classic-butter", qty: 2, name: "Classic Butter Croissant", unitPrice: 150 }], total: 300, status: "pending" },
-        { number: "VLV-DEMO-002", created: "2026-12-02T12:30:00.000Z", customer: { name: "Sample Guest", email: "guest@example.test", phone: "01098765432" }, notes: "", items: [{ id: "pistachio", qty: 3, name: "Pistachio Croissant", unitPrice: 220 }], total: 660, status: "confirmed" },
-        { number: "VLV-DEMO-003", created: "2026-12-03T15:15:00.000Z", customer: { name: "Nadia Example", email: "nadia@example.test", phone: "01112345678" }, notes: "", items: [{ id: "mini-box", qty: 1, name: "Mini Croissant Box (6)", unitPrice: 360 }], total: 360, status: "preparing" }
-      ];
-      demoRows.forEach(function (order) {
-        if (!orders.some(function (item) { return item.number === order.number; })) orders.push(order);
-      });
-      write("orders", orders);
-      var messages = read("messages", []);
-      if (!messages.some(function (item) { return item.id === "demo-message-1"; })) messages.push({ id: "demo-message-1", name: "Demo Visitor", email: "visitor@example.test", message: "Can I collect my order in the afternoon?", date: "2026-12-04T09:10:00.000Z" });
-      if (!messages.some(function (item) { return item.id === "demo-message-2"; })) messages.push({ id: "demo-message-2", name: "Sample Customer", email: "customer@example.test", message: "Could you tell me about allergens?", date: "2026-12-05T10:20:00.000Z" });
-      write("messages", messages);
-      this.saveSubscriber("demo.newsletter@example.test", "2026-12-04T08:00:00.000Z");
-      this.saveSubscriber("sample.subscriber@example.test", "2026-12-05T08:30:00.000Z");
-      return true;
     },
     escapeHTML: function (s) {
       return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {

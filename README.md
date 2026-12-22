@@ -1,50 +1,28 @@
-# Velvora â€” Bake Happiness
+# Velvora ? Bake Happiness
 
-Velvora is a static, frontend-only storefront for a croissant bakery. It is built with HTML, CSS, and vanilla JavaScript, with no package manager, build step, or server-side code.
+Velvora is a static bakery storefront built with HTML, CSS, and vanilla JavaScript. It uses classic script tags and Supabase for authentication and data; there is no build step.
+
+## Phase 2 architecture
+
+The browser uses Supabase Auth for customer and staff sessions. PostgreSQL stores the catalog, profiles, orders, order items, contact messages, and newsletter subscriptions. Row-level security (RLS) controls database access. RPC functions handle order placement (`place_order`), customer cancellation (`cancel_my_order`), dashboard totals (`admin_dashboard_stats`), and staff login verification (`verify_admin_login`). The browser config contains the project URL and publishable key only.
+
+## Pickup flow
+
+Customers register or sign in, place an order, and receive an order number in the `VLV-xxxx` format. They collect the order at the bakery and pay there.
 
 ## Run locally
 
-Run locally with VS Code Live Server (`http://127.0.0.1:5500`), not `file://`. Start Live Server from the project root so the pages can load their scripts and assets correctly. Google Fonts are loaded from Google Fonts when internet access is available; the stylesheets provide local fallback fonts.
-
-## Storefront features
-
-- Home page with featured products and links to the shop.
-- Product catalog with category, text, and maximum-price filters, plus sorting by price or name.
-- Individual product pages with product details and quantity selection.
-- Cart with quantity controls and removal.
-- Checkout creates a pick-up order with an order number; payment happens at the bakery.
-- Demo registration, login, and logout flows.
-- About and contact pages. The contact form displays a local confirmation; it does not send a message to a server.
-- Shared header/footer, responsive navigation, toast notifications, and fallback product images.
-
-## Admin demo
-
-The admin dashboard is available at `pages/admin.html` to Supabase accounts with an admin profile role that pass the database admin verification check. Customer registration cannot create admin accounts.
+1. Open the project root in VS Code and run it with the Live Server extension. Do not open pages with `file://`.
+2. Set the Supabase project URL and publishable key in `js/config.js`.
+3. In the Supabase SQL Editor, run the SQL files in `database/` in numeric order from `01` through `07`.
+4. Fill the three admin slots manually in Supabase. Do not put admin IDs, emails, or passwords in this repository.
 
 ## Project layout
 
-```text
-index.html                 Home page
-pages/                     Shop, product, cart, checkout, login, registration, about, and contact pages
-css/                       Global, shared component, and page-specific styles
-js/components.js           Shared header/footer, product cards, notifications, and UI behavior
-js/storage.js              Shared storefront data boundary, cart/session storage, and Supabase product/settings cache
-js/                         Page-specific behavior (shop, cart, checkout, auth, etc.)
-assets/images/             Product photography, artwork, logo, and fallback image
-assets/croissants/         Plain-croissant gallery images
-assets/icons/              Interface icons
-products-reference.json    Product reference data
-database/                  Supabase PostgreSQL schema, functions, RLS policies, seed data, and setup notes
-```
+- `index.html` and `pages/`: storefront and account pages
+- `css/`: shared and page-specific styles
+- `js/`: classic-script storefront, auth, and admin behavior
+- `assets/`: product photography, artwork, logo, and fallback image
+- `database/`: schema, functions, policies, seed data, admin auth, pickup migration, and stock restoration SQL
 
-Product catalog data and store settings load from the Supabase `products`, `categories`, and `store_settings` tables. See `database/README.md` for the SQL setup order.
-
-## Browser data and limitations
-
-Cart contents and simulated orders are stored in the browser's `localStorage` under `velvora_*` keys. Supabase Auth manages signed-in sessions. Clearing site data removes local cart and order data.
-
-Orders, newsletter subscriptions, and contact messages currently store data locally and do not transmit to the database.
-
-## Product images
-
-Product image paths are stored in the Supabase `products` table. Replace the corresponding files in `assets/images/` or `assets/croissants/`, keeping the stored paths in sync. Images marked with `data-fallback` use `assets/images/placeholder.svg` if loading fails.
+Product image paths are stored in the Supabase `products` table. Keep the corresponding files in `assets/images/` or `assets/croissants/` in sync. Images marked with `data-fallback` use `assets/images/placeholder.svg` if loading fails.

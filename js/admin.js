@@ -35,6 +35,85 @@ async function initializeAdmin() {
   var esc = VelvoraStore.escapeHTML;
   var money = function (value) { return Number(value || 0).toLocaleString() + " EGP"; };
 
+  function storageObjectPath(value) {
+    if (!window.VELVORA_CONFIG || !window.VELVORA_CONFIG.SUPABASE_URL) return null;
+    try {
+      var prefix = new URL(window.VELVORA_CONFIG.SUPABASE_URL).origin + "/storage/v1/object/public/product-images/";
+      if (String(value || "").indexOf(prefix) !== 0) return null;
+      return decodeURIComponent(String(value).slice(prefix.length)) || null;
+    } catch (error) { return null; }
+  }
+
+  async function removeUnusedProductImages(values) {
+    var paths = Array.from(new Set(values.map(storageObjectPath).filter(Boolean)));
+    if (!paths.length) return;
+    var productResult = await window.velvoraDb.from("products").select("image,gallery");
+    if (productResult.error) throw productResult.error;
+    var unused = paths.filter(function (path) {
+      var url = window.velvoraDb.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+      return !(productResult.data || []).some(function (product) {
+        return product.image === url || (product.gallery || []).indexOf(url) >= 0;
+      });
+    });
+    if (!unused.length) return;
+    var removeResult = await window.velvoraDb.storage.from("product-images").remove(unused);
+    if (removeResult.error) throw removeResult.error;
+  }
+
+  function validImageFile(file) {
+    return file && ["image/jpeg", "image/png", "image/webp"].indexOf(file.type) >= 0 && file.size > 0 && file.size <= 5 * 1024 * 1024;
+  }
+
+  function uploadExtension(file) {
+    return { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type];
+  }
+
+  async function uploadProductImage(productId, file, index) {
+    var random = window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    var path = productId + "/" + Date.now() + "-" + index + "-" + random + "." + uploadExtension(file);
+    var uploadResult = await window.velvoraDb.storage.from("product-images").upload(path, file, {
+      cacheControl: "3600", upsert: false, contentType: file.type,
+    });
+    if (uploadResult.error) throw uploadResult.error;
+    var publicUrl = window.velvoraDb.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+    if (!/^https:\/\//i.test(publicUrl || "")) throw new Error("Supabase did not return a public image URL.");
+    return { path: path, url: publicUrl };
+  }
+
+  async function rollbackUploadedImages(uploaded) {
+    if (!uploaded.length) return;
+    var result = await window.velvoraDb.storage.from("product-images").remove(uploaded.map(function (item) { return item.path; }));
+    if (result.error) throw result.error;
+  }
+
+  function bindProductImagePreviews(form) {
+    var mainInput = form.querySelector('[name="mainImage"]');
+    var mainPreview = form.querySelector("[data-main-preview]");
+    var galleryInput = form.querySelector('[name="galleryImages"]');
+    var galleryPreview = form.querySelector("[data-gallery-preview]");
+    function showFile(image, file) {
+      if (image.dataset.objectUrl) URL.revokeObjectURL(image.dataset.objectUrl);
+      image.dataset.objectUrl = URL.createObjectURL(file);
+      image.src = image.dataset.objectUrl;
+      image.hidden = false;
+    }
+    mainInput.addEventListener("change", function () {
+      var file = mainInput.files[0];
+      if (file && validImageFile(file)) showFile(mainPreview, file);
+    });
+    galleryInput.addEventListener("change", function () {
+      galleryPreview.textContent = "";
+      Array.from(galleryInput.files).forEach(function (file) {
+        if (!validImageFile(file)) return;
+        var image = document.createElement("img");
+        image.alt = "Selected gallery image preview";
+        image.className = "product-upload-preview";
+        showFile(image, file);
+        galleryPreview.appendChild(image);
+      });
+    });
+  }
+
   function notify(message, type) {
     feedback.hidden = false;
     feedback.className = "notice " + (type === "error" ? "admin-feedback-error" : "admin-feedback-success");
@@ -109,6 +188,7 @@ async function initializeAdmin() {
         price: Number(row.price),
         description: row.description || "",
         image: row.image,
+        gallery: row.gallery || [],
         bestSeller: !!row.best_seller,
         isActive: !!row.is_active,
         stock: Number(row.stock_quantity || 0),
@@ -199,8 +279,8 @@ async function initializeAdmin() {
 
   function renderProducts() {
     document.getElementById("products-table").innerHTML = table(["Product", "Category", "Price", "Best seller", "Visibility", "Actions"], products.map(function (product) {
-      var img = "../assets/images/" + product.image;
-      return '<tr><td><div class="admin-product"><img src="' + esc(img) + '" alt=""><strong>' + esc(product.name) + '</strong></div></td><td>' + esc(product.category) + '</td><td>' + money(product.price) + '</td><td>' + (product.bestSeller ? "Yes" : "No") + '</td><td><span class="status-pill">' + (product.isActive ? "Active" : "Hidden") + '</span></td><td><div class="admin-actions"><button type="button" class="small-button" data-edit-product="' + esc(product.id) + '">Edit</button><button type="button" class="small-button" data-toggle-product="' + esc(product.id) + '">' + (product.isActive ? "Hide" : "Show") + '</button><button type="button" class="small-button" data-delete-product="' + esc(product.id) + '">Delete</button></div></td></tr>';
+      var img = VelvoraStore.productImageUrl(product.image, true);
+      return '<tr><td><div class="admin-product"><img data-fallback src="' + esc(img) + '" alt=""><strong>' + esc(product.name) + '</strong></div></td><td>' + esc(product.category) + '</td><td>' + money(product.price) + '</td><td>' + (product.bestSeller ? "Yes" : "No") + '</td><td><span class="status-pill">' + (product.isActive ? "Active" : "Hidden") + '</span></td><td><div class="admin-actions"><button type="button" class="small-button" data-edit-product="' + esc(product.id) + '">Edit</button><button type="button" class="small-button" data-toggle-product="' + esc(product.id) + '">' + (product.isActive ? "Hide" : "Show") + '</button><button type="button" class="small-button" data-delete-product="' + esc(product.id) + '">Delete</button></div></td></tr>';
     }), "No products yet.");
   }
 
@@ -263,13 +343,26 @@ async function initializeAdmin() {
   }
 
   async function deleteProduct(id) {
+    var product = products.find(function (item) { return item.id === id; });
+    if (!product) return;
     try {
       var result = await window.velvoraDb.from("products").delete().eq("id", id).select();
       if (result.error || !result.data || !result.data.length) throw result.error || new Error("No product row was deleted.");
-      await refreshProductsAfterWrite();
-      notify("Product deleted.", "success");
+      var warnings = [];
+      try { await removeUnusedProductImages([product.image].concat(product.gallery || [])); }
+      catch (imageError) {
+        console.error("Product was deleted, but old images could not be cleaned up.", imageError);
+        warnings.push("Product deleted, but image cleanup failed: " + (imageError.message || "unknown error"));
+      }
+      try { await refreshProductsAfterWrite(); }
+      catch (refreshError) {
+        console.error("Product was deleted, but the catalog refresh failed.", refreshError);
+        warnings.push("Catalog refresh failed: " + (refreshError.message || "unknown error"));
+      }
+      notify(warnings.length ? warnings.join(" ") : "Product deleted.", warnings.length ? "error" : "success");
     } catch (error) {
-      notify("Could not delete this product.", "error");
+      console.error("Could not delete product.", error);
+      notify("Could not delete this product: " + (error.message || "Please try again."), "error");
     }
   }
 
@@ -282,7 +375,8 @@ async function initializeAdmin() {
       renderSummary();
       notify("Message deleted.", "success");
     } catch (error) {
-      notify("Could not delete this message.", "error");
+      console.error("Could not delete contact message.", error);
+      notify("Could not delete this message: " + (error.message || "Please try again."), "error");
     }
   }
 
@@ -295,7 +389,8 @@ async function initializeAdmin() {
       renderSummary();
       notify("Subscriber removed.", "success");
     } catch (error) {
-      notify("Could not remove this subscriber.", "error");
+      console.error("Could not delete newsletter subscriber.", error);
+      notify("Could not remove this subscriber: " + (error.message || "Please try again."), "error");
     }
   }
 
@@ -305,17 +400,25 @@ async function initializeAdmin() {
     var categoryOptions = categories.map(function (category) {
       return '<option value="' + esc(category) + '"' + (product && product.category === category ? " selected" : "") + ">" + esc(category) + "</option>";
     }).join("");
+    var initialGallery = product && product.gallery || [];
     var content = '<form class="admin-form" id="product-form" data-editing="' + editing + '"><input type="hidden" name="originalId" value="' + esc(product ? product.id : "") + '">' +
       '<label>Product name<input name="name" required maxlength="90" value="' + esc(product ? product.name : "") + '"></label>' +
       '<label>Category<input name="category" list="category-options" required value="' + esc(product ? product.category : "Classic") + '"><datalist id="category-options">' + categoryOptions + "</datalist></label>" +
       '<label>Price (EGP)<input name="price" type="number" min="0" step="1" required value="' + esc(product ? product.price : "") + '"></label>' +
       '<label>Description<textarea name="description" required maxlength="500">' + esc(product ? product.description : "") + "</textarea></label>" +
-      (!editing ? '<label>Main image file in assets/images/<input name="image" value="placeholder.svg" required></label>' : "") +
+      '<label>Main image (JPEG, PNG or WEBP, max 5 MB)<input name="mainImage" type="file" accept="image/jpeg,image/png,image/webp"' + (!editing ? " required" : "") + '></label>' +
+      '<img class="product-upload-preview" data-main-preview data-fallback src="' + esc(VelvoraStore.productImageUrl(product && product.image, true)) + '" alt="Main image preview">' +
+      '<label>Gallery images (optional; selecting files replaces the gallery)<input name="galleryImages" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>' +
+      '<div class="product-upload-previews" data-gallery-preview>' + initialGallery.map(function (image) {
+        return '<img class="product-upload-preview" data-fallback src="' + esc(VelvoraStore.productImageUrl(image, true)) + '" alt="Gallery image preview">';
+      }).join("") + "</div>" +
+      '<div class="image-upload-error notice notice--error" role="alert" hidden></div>' +
       '<label>Stock quantity<input name="stock" type="number" min="0" step="1" required value="' + esc(product ? product.stock : 100) + '"></label>' +
       '<label class="admin-check"><input name="bestSeller" type="checkbox"' + (product && product.bestSeller ? " checked" : "") + '> Best seller</label>' +
       '<label class="admin-check"><input name="isActive" type="checkbox"' + (!product || product.isActive ? " checked" : "") + '> Visible in the storefront</label>' +
       '<button class="button" type="submit">' + (editing ? "Save changes" : "Add product") + "</button></form>";
     showDialog(editing ? "Edit product" : "Add product", content, '<button type="button" class="small-button" data-dialog-close>Cancel</button>');
+    bindProductImagePreviews(document.getElementById("product-form"));
   }
 
   document.getElementById("order-search").addEventListener("input", renderOrders);
@@ -350,7 +453,6 @@ async function initializeAdmin() {
     if (!select) return;
     var number = select.dataset.orderStatus;
     var status = select.value;
-    var previousStatus = (orders.find(function (order) { return orderNumber(order) === number; }) || {}).status;
     select.disabled = true;
     try {
       var result = await window.velvoraDb.from("orders").update({ status: status })
@@ -359,9 +461,11 @@ async function initializeAdmin() {
       await refreshOrdersAfterWrite();
       notify("Order " + esc(number) + " is now " + statusLabel(status) + ".", "success");
     } catch (error) {
-      select.value = statusValues.indexOf(previousStatus) >= 0 ? previousStatus : "pending";
-      select.disabled = false;
-      notify("Could not update this order.", "error");
+      console.error("Could not update order status.", error);
+      renderOrders();
+      var serverMessage = String(error && error.message || "").toLowerCase();
+      var statusError = serverMessage.indexOf("cancelled") >= 0 || serverMessage.indexOf("picked-up") >= 0;
+      notify(statusError ? error.message : "Could not update this order: " + (error.message || "Please try again."), "error");
     }
   });
   document.getElementById("orders-table").addEventListener("click", function (event) {
@@ -379,7 +483,7 @@ async function initializeAdmin() {
       orderDetails(row.dataset.orderRow);
     }
   });
-  document.getElementById("products-table").addEventListener("click", function (event) {
+  document.getElementById("products-table").addEventListener("click", async function (event) {
     var edit = event.target.closest("[data-edit-product]");
     var toggle = event.target.closest("[data-toggle-product]");
     var remove = event.target.closest("[data-delete-product]");
@@ -388,15 +492,16 @@ async function initializeAdmin() {
       var product = products.find(function (item) { return item.id === toggle.dataset.toggleProduct; });
       if (!product) return;
       toggle.disabled = true;
-      window.velvoraDb.from("products").update({ is_active: !product.isActive }).eq("id", product.id).select()
-        .then(async function (result) {
-          if (result.error || !result.data || !result.data.length) throw result.error || new Error("No product row was updated.");
-          await refreshProductsAfterWrite();
-          notify(product.isActive ? "Product hidden from the storefront." : "Product is visible in the storefront.", "success");
-        }).catch(function () {
-          toggle.disabled = false;
-          notify("Could not update this product.", "error");
-        });
+      try {
+        var updateResult = await window.velvoraDb.from("products").update({ is_active: !product.isActive }).eq("id", product.id).select();
+        if (updateResult.error || !updateResult.data || !updateResult.data.length) throw updateResult.error || new Error("No product row was updated.");
+        await refreshProductsAfterWrite();
+        notify(product.isActive ? "Product hidden from the storefront." : "Product is visible in the storefront.", "success");
+      } catch (error) {
+        console.error("Could not update product visibility.", error);
+        toggle.disabled = false;
+        notify("Could not update product visibility: " + (error.message || "Please try again."), "error");
+      }
     }
     if (remove) {
       var productId = remove.dataset.deleteProduct;
@@ -416,13 +521,24 @@ async function initializeAdmin() {
     var stock = Number(data.get("stock"));
     var description = String(data.get("description") || "").trim();
     var id = originalId || name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    var image = String(data.get("image") || "placeholder.svg").trim();
+    var product = originalId ? products.find(function (item) { return item.id === originalId; }) : null;
+    var mainFile = form.querySelector('[name="mainImage"]').files[0] || null;
+    var galleryFiles = Array.from(form.querySelector('[name="galleryImages"]').files);
+    var selectedFiles = (mainFile ? [mainFile] : []).concat(galleryFiles);
+    var uploadMessage = form.querySelector(".image-upload-error");
+    function showFormError(message) {
+      if (uploadMessage) {
+        uploadMessage.textContent = message;
+        uploadMessage.hidden = false;
+      }
+      notify(message, "error");
+    }
     if (!id || !name || !category || !description || !Number.isFinite(price) || price < 0 || !Number.isInteger(price) || !Number.isInteger(stock) || stock < 0) {
       notify("Enter a name, category, description, whole-number price, and stock quantity of zero or more.", "error");
       return;
     }
-    if (!originalId && !/^[\w.-]+$/.test(image)) {
-      notify("Use an image filename from assets/images/ without folder paths.", "error");
+    if ((!originalId && !mainFile) || selectedFiles.some(function (file) { return !validImageFile(file); })) {
+      showFormError("Choose a main image for a new product. Images must be JPEG, PNG or WEBP and no larger than 5 MB each.");
       return;
     }
     if (!originalId && products.some(function (item) { return item.id === id; })) {
@@ -432,11 +548,23 @@ async function initializeAdmin() {
 
     var submit = form.querySelector('[type="submit"]');
     if (submit) submit.disabled = true;
+    var uploaded = [];
+    var saved = false;
     try {
+      var uploadedMain = mainFile ? await uploadProductImage(id, mainFile, "main") : null;
+      if (uploadedMain) uploaded.push(uploadedMain);
+      var uploadedGallery = [];
+      for (var i = 0; i < galleryFiles.length; i++) {
+        var galleryUpload = await uploadProductImage(id, galleryFiles[i], "gallery-" + i);
+        uploaded.push(galleryUpload);
+        uploadedGallery.push(galleryUpload.url);
+      }
       var categoryId = await upsertCategory(category);
+      var imageUrl = uploadedMain ? uploadedMain.url : (product ? product.image : "");
+      var galleryUrls = galleryFiles.length ? uploadedGallery : (product ? product.gallery || [] : []);
       var result;
       if (originalId) {
-        result = await window.velvoraDb.from("products").update({
+        var updateValues = {
           name: name,
           category_id: categoryId,
           price: price,
@@ -444,7 +572,10 @@ async function initializeAdmin() {
           best_seller: data.has("bestSeller"),
           is_active: data.has("isActive"),
           stock_quantity: stock,
-        }).eq("id", originalId).select();
+        };
+        if (uploadedMain) updateValues.image = imageUrl;
+        if (galleryFiles.length) updateValues.gallery = galleryUrls;
+        result = await window.velvoraDb.from("products").update(updateValues).eq("id", originalId).select();
       } else {
         result = await window.velvoraDb.from("products").insert({
           id: id,
@@ -452,9 +583,9 @@ async function initializeAdmin() {
           name: name,
           description: description,
           price: price,
-          image: image,
+          image: imageUrl,
           ingredients: [],
-          gallery: [],
+          gallery: galleryUrls,
           allergens: "",
           best_seller: data.has("bestSeller"),
           is_active: data.has("isActive"),
@@ -462,17 +593,36 @@ async function initializeAdmin() {
         }).select();
       }
       if (result.error || !result.data || !result.data.length) throw result.error || new Error("No product row was saved.");
-      closeDialog();
-      try {
-        await refreshProductsAfterWrite();
-        notify(originalId ? "Product changes saved." : "Product added to the catalog.", "success");
-      } catch (error) {
-        notify("Product saved, but the catalog could not be refreshed.", "error");
-      }
+      saved = true;
     } catch (error) {
-      notify("Could not save this product.", "error");
+      console.error("Could not upload or save product images/product.", error);
+      var rollbackError = null;
+      if (!saved) {
+        try { await rollbackUploadedImages(uploaded); }
+        catch (cleanupError) {
+          rollbackError = cleanupError;
+          console.error("Could not remove uploaded images after product save failed.", cleanupError);
+        }
+      }
+      showFormError("Could not upload or save this product: " + (error.message || "Please try again.") +
+        (rollbackError ? " Uploaded image cleanup also failed: " + (rollbackError.message || "unknown error") : ""));
       if (submit) submit.disabled = false;
+      return;
     }
+    closeDialog();
+    var oldImages = product ? (uploadedMain ? [product.image] : []).concat(galleryFiles.length ? product.gallery || [] : []) : [];
+    var warning = "";
+    try { await removeUnusedProductImages(oldImages); }
+    catch (cleanupError) {
+      console.error("Product saved, but replaced images could not be cleaned up.", cleanupError);
+      warning = " Product saved, but image cleanup failed: " + (cleanupError.message || "unknown error");
+    }
+    try { await refreshProductsAfterWrite(); }
+    catch (refreshError) {
+      console.error("Product saved, but the catalog refresh failed.", refreshError);
+      warning += " Catalog refresh failed: " + (refreshError.message || "unknown error");
+    }
+    notify((originalId ? "Product changes saved." : "Product added to the catalog.") + warning, warning ? "error" : "success");
   });
   document.getElementById("messages-table").addEventListener("click", function (event) {
     var button = event.target.closest("[data-delete-message]");

@@ -16,6 +16,9 @@
     box-sizing: border-box
 }
 
+html, body { min-width: 320px }
+body { overflow-x: clip }
+
 html {
     scroll-behavior: smooth
 }
@@ -40,7 +43,8 @@ button,
 input,
 select,
 textarea {
-    font: inherit
+    font: inherit;
+    font-size: 16px
 }
 
 button,
@@ -49,8 +53,12 @@ a {
 }
 
 button {
-    cursor: pointer
+    cursor: pointer;
+    min-height: 44px
 }
+
+input:not([type="checkbox"]):not([type="radio"]), select { min-height: 44px }
+textarea { min-height: 110px }
 
 a {
     text-decoration: none
@@ -182,10 +190,35 @@ p {
 
 .notice--error {
     background: #fff0ef;
-    color: #8b332e
+    color: #762f2b
 }
 
 .notice--success {
+    background: #eef8ee;
+    color: #285b34
+}
+
+.error-message:not(:empty),
+.error-text:not(:empty),
+.notice--error:not(:empty),
+.admin-feedback-error:not(:empty) {
+    padding: 11px 14px;
+    border: 1px solid #c87570;
+    border-radius: 10px;
+    background: #fff0ef;
+    color: #762f2b;
+    line-height: 1.45;
+    overflow-wrap: anywhere
+}
+
+.error-text:empty,
+.error-message:empty,
+.notice--error:empty { display: none }
+
+.notice--success,
+.admin-feedback-success {
+    border: 1px solid #a6c9a7;
+    border-radius: 10px;
     background: #eef8ee;
     color: #285b34
 }
@@ -198,6 +231,11 @@ p {
     .section {
         padding: 52px 0
     }
+}
+
+@media(max-width:420px) {
+    h1 { font-size: clamp(2rem, 10vw, 2.7rem) }
+    h2 { font-size: clamp(1.65rem, 8vw, 2.2rem) }
 }
 [hidden] {
     display: none !important

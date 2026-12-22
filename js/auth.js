@@ -4,7 +4,10 @@ document.addEventListener("DOMContentLoaded", function () {
       var input = button.parentElement.querySelector("input");
       if (!input) return;
       input.type = input.type === "password" ? "text" : "password";
-      button.textContent = input.type === "password" ? "Show" : "Hide";
+      var visible = input.type === "text";
+      button.classList.toggle("is-visible", visible);
+      button.setAttribute("aria-pressed", String(visible));
+      button.setAttribute("aria-label", visible ? "Hide password" : "Show password");
     });
   });
 
@@ -27,6 +30,11 @@ document.addEventListener("DOMContentLoaded", function () {
   function setPending(form, pending) {
     var submit = form.querySelector('[type="submit"]');
     if (submit) submit.disabled = pending;
+  }
+
+  async function signOutChecked() {
+    var result = await window.velvoraDb.auth.signOut();
+    if (result.error) throw result.error;
   }
 
   function showAdminLogin() {
@@ -69,12 +77,12 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         var profile = await window.velvoraDb.from("profiles").select("role").eq("id", result.data.user.id).single();
         if (profile.error) {
-          await window.velvoraDb.auth.signOut();
+          await signOutChecked();
           loginMessage.textContent = "Unable to verify this account. Please try again.";
           return;
         }
         if (profile.data.role === "admin") {
-          await window.velvoraDb.auth.signOut();
+          await signOutChecked();
           loginMessage.textContent = "This is an admin account. Use “Login as Admin” below.";
           return;
         }
@@ -112,7 +120,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         var verified = await window.velvoraDb.rpc("verify_admin_login", { p_admin_id: adminId });
         if (verified.error || verified.data !== true) {
-          await window.velvoraDb.auth.signOut();
+          await signOutChecked();
           adminMessage.textContent = genericError;
           return;
         }
@@ -120,7 +128,8 @@ document.addEventListener("DOMContentLoaded", function () {
         location.href = "admin.html";
       } catch (error) {
         if (window.velvoraDb && window.velvoraDb.auth) {
-          await window.velvoraDb.auth.signOut().catch(function () {});
+          try { await signOutChecked(); }
+          catch (signOutError) { console.error("Could not clear the failed admin login session.", signOutError); }
         }
         adminMessage.textContent = genericError;
       } finally {
@@ -134,6 +143,7 @@ document.addEventListener("DOMContentLoaded", function () {
       event.preventDefault();
       var message = document.getElementById("auth-message");
       message.textContent = "";
+      message.className = "error-text";
       var name = document.getElementById("name").value.trim();
       var email = document.getElementById("email").value.trim();
       var password = document.getElementById("password").value;
@@ -167,6 +177,7 @@ document.addEventListener("DOMContentLoaded", function () {
           location.href = "../index.html";
           return;
         }
+        message.className = "notice notice--success";
         message.textContent = "Check your email to confirm your account.";
       } catch (error) {
         message.textContent = "Unable to create your account right now. Please try again.";

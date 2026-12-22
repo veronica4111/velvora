@@ -8,8 +8,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
 function initializeCheckout(root) {
   var catalog = VelvoraStore.getProducts();
-  var cart = VelvoraStore.getCart().filter(function (row) {
-    return catalog.some(function (product) { return product.id === row.id && product.isActive; });
+  var cart = VelvoraStore.getCart().map(function (row) {
+    return { id: String(row && row.id || ""), qty: Number(row && row.qty) };
+  }).filter(function (row) {
+    return Number.isInteger(row.qty) && row.qty >= 1 && row.qty <= 10 &&
+      catalog.some(function (product) { return product.id === row.id && product.isActive; });
   });
 
   if (!root) {
@@ -21,7 +24,7 @@ function initializeCheckout(root) {
       var p = catalog.find(function (x) {
         return x.id === r.id;
       });
-      return n + (p && p.isActive ? p.price * r.qty : 0);
+      return n + (p && p.isActive ? Number(p.price) * Number(r.qty) : 0);
     }, 0);
 
     return { sub: sub, total: sub };
@@ -56,7 +59,7 @@ function initializeCheckout(root) {
         return x.id === r.id;
       });
       return p && p.isActive
-        ? `<div class="summary-line"><span>${VelvoraStore.escapeHTML(p.name)} × ${r.qty}</span><span>${p.price * r.qty} EGP</span></div>`
+        ? `<div class="summary-line"><span>${VelvoraStore.escapeHTML(p.name)} × ${Number(r.qty)}</span><span>${Number(p.price) * Number(r.qty)} EGP</span></div>`
         : "";
     })
     .join("")}
