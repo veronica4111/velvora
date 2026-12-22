@@ -19,11 +19,15 @@ document.addEventListener("DOMContentLoaded", function () {
   var loginMessage = document.getElementById("auth-message");
   var adminMessage = document.getElementById("admin-auth-message");
   var requestedRedirect = new URLSearchParams(location.search).get("redirect");
-  var redirectTarget = ["checkout.html", "cart.html", "orders.html"].indexOf(requestedRedirect) >= 0 ? requestedRedirect : null;
+  var orderRedirect = /^order\.html\?id=[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestedRedirect || "");
+  var redirectTarget = ["checkout.html", "cart.html", "orders.html"].indexOf(requestedRedirect) >= 0
+    ? requestedRedirect : (orderRedirect ? requestedRedirect : null);
 
   if (redirectTarget && loginMessage) {
     loginMessage.textContent = redirectTarget === "orders.html"
       ? "Please log in to view your orders."
+      : orderRedirect
+        ? "Please log in to view this order."
       : "Please log in to complete your order.";
   }
 

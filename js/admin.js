@@ -396,14 +396,28 @@ async function initializeAdmin() {
 
   function productForm(product) {
     var editing = !!product;
-    var categories = Array.from(new Set(products.map(function (item) { return item.category; }).concat(product ? [product.category] : []))).sort();
+    var categoryNames = ["Classic", "Chocolate", "Nut", "Savory", "Fruit", "Other"]
+      .concat(products.map(function (item) { return String(item.category || "").trim(); }))
+      .concat(product ? [String(product.category || "").trim()] : []);
+    var seenCategories = Object.create(null);
+    var categories = categoryNames.filter(function (category) {
+      var key = category.toLowerCase();
+      if (!key || seenCategories[key]) return false;
+      seenCategories[key] = true;
+      return true;
+    }).sort(function (a, b) { return a.localeCompare(b); });
+    if (!editing && !categories.some(function (category) { return category === "Classic"; })) categories.unshift("Classic");
+    var savedCategory = product ? String(product.category || "").trim() : "Classic";
+    var selectedCategory = categories.find(function (category) {
+      return category.toLowerCase() === savedCategory.toLowerCase();
+    }) || savedCategory;
     var categoryOptions = categories.map(function (category) {
-      return '<option value="' + esc(category) + '"' + (product && product.category === category ? " selected" : "") + ">" + esc(category) + "</option>";
+      return '<option value="' + esc(category) + '"' + (selectedCategory === category ? " selected" : "") + ">" + esc(category) + "</option>";
     }).join("");
     var initialGallery = product && product.gallery || [];
     var content = '<form class="admin-form" id="product-form" data-editing="' + editing + '"><input type="hidden" name="originalId" value="' + esc(product ? product.id : "") + '">' +
       '<label>Product name<input name="name" required maxlength="90" value="' + esc(product ? product.name : "") + '"></label>' +
-      '<label>Category<input name="category" list="category-options" required value="' + esc(product ? product.category : "Classic") + '"><datalist id="category-options">' + categoryOptions + "</datalist></label>" +
+      '<label>Category<select name="category" required>' + categoryOptions + "</select></label>" +
       '<label>Price (EGP)<input name="price" type="number" min="0" step="1" required value="' + esc(product ? product.price : "") + '"></label>' +
       '<label>Description<textarea name="description" required maxlength="500">' + esc(product ? product.description : "") + "</textarea></label>" +
       '<label>Main image (JPEG, PNG or WEBP, max 5 MB)<input name="mainImage" type="file" accept="image/jpeg,image/png,image/webp"' + (!editing ? " required" : "") + '></label>' +

@@ -18,11 +18,56 @@
   function write(name, value) {
     try {
       localStorage.setItem(key + name, JSON.stringify(value));
+      return true;
     } catch (e) {}
+    return false;
+  }
+
+  var activeCartUserId = null;
+  var cartOwnerInitialized = false;
+
+  function cartStorageName(userId) {
+    return userId ? "cart_user_" + userId : "cart";
   }
 
   function cart() {
-    return read("cart", []);
+    return read(cartStorageName(activeCartUserId), []);
+  }
+
+  function mergeGuestCartInto(userId) {
+    var guestCart = read("cart", []);
+    if (!Array.isArray(guestCart) || !guestCart.length) return;
+    var userCart = read(cartStorageName(userId), []);
+    if (!Array.isArray(userCart)) userCart = [];
+    var mergedCart = [];
+    userCart.concat(guestCart).forEach(function (item) {
+      if (!item || typeof item.id !== "string" || !Number.isInteger(item.qty) || item.qty < 1) return;
+      var existing = mergedCart.find(function (row) { return row.id === item.id; });
+      if (existing) existing.qty = Math.min(10, existing.qty + item.qty);
+      else mergedCart.push({ id: item.id, qty: Math.min(10, item.qty) });
+    });
+    if (!write(cartStorageName(userId), mergedCart)) return;
+    try { localStorage.removeItem(key + "cart"); }
+    catch (e) { write("cart", []); }
+  }
+
+  function switchCartOwner(userId) {
+    var nextUserId = userId || null;
+    if (!cartOwnerInitialized && nextUserId) {
+      // Preserve the legacy cart without assigning its contents to a signed-in customer.
+      try {
+        var legacyCart = localStorage.getItem(key + "cart");
+        if (legacyCart !== null) {
+          localStorage.setItem(key + "cart_unassigned_" + Date.now(), legacyCart);
+          localStorage.removeItem(key + "cart");
+        }
+      }
+      catch (e) { write("cart", []); }
+    }
+    if (cartOwnerInitialized && activeCartUserId === nextUserId) return;
+    if (cartOwnerInitialized && activeCartUserId === null && nextUserId) mergeGuestCartInto(nextUserId);
+    activeCartUserId = nextUserId;
+    cartOwnerInitialized = true;
   }
 
   function clone(value) {
@@ -64,11 +109,13 @@
     if (sessionResult.error) throw sessionResult.error;
     var authSession = sessionResult.data.session;
     if (!authSession) {
+      switchCartOwner(null);
       notify();
       return null;
     }
 
     var user = authSession.user;
+    switchCartOwner(user.id);
     var profileResult = await window.velvoraDb.from("profiles")
       .select("full_name").eq("id", user.id).single();
     if (profileResult.error) throw profileResult.error;
@@ -109,7 +156,7 @@
         c.push({ id: id, qty: Math.min(10, qty) });
       }
 
-      write("cart", c);
+      write(cartStorageName(activeCartUserId), c);
       notify();
     },
     updateQty: function (id, qty) {
@@ -122,12 +169,12 @@
         r.qty = Math.max(1, Math.min(10, qty));
       }
 
-      write("cart", c);
+      write(cartStorageName(activeCartUserId), c);
       notify();
     },
     removeFromCart: function (id) {
       write(
-        "cart",
+        cartStorageName(activeCartUserId),
         cart().filter(function (x) {
           return x.id !== id;
         }),
@@ -135,7 +182,7 @@
       notify();
     },
     clearCart: function () {
-      write("cart", []);
+      write(cartStorageName(activeCartUserId), []);
       notify();
     },
     getCartCount: function () {
@@ -155,6 +202,7 @@
       var result = await window.velvoraDb.auth.signOut();
       if (result.error) throw result.error;
       sessionCache = null;
+      switchCartOwner(null);
       notify();
     },
     ready: ready,

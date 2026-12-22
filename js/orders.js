@@ -24,15 +24,18 @@ document.addEventListener("DOMContentLoaded", function () {
       }).join("");
       var date = order.created_at ? new Date(order.created_at).toLocaleString() : "";
       var cancel = order.status === "pending"
-        ? '<div class="order-card-actions"><button type="button" class="button" data-cancel-order="' + VelvoraStore.escapeHTML(order.id) + '">Cancel order</button></div>'
+        ? '<button type="button" class="button" data-cancel-order="' + VelvoraStore.escapeHTML(order.id) + '">Cancel order</button>'
         : "";
+      var detailsUrl = "order.html?id=" + encodeURIComponent(order.id);
       var ready = order.status === "ready_for_pickup"
         ? '<p class="order-ready-notice">Ready for pickup: show this order number at the bakery and pay there.</p>'
         : "";
       return '<article class="order-card"><h2>' + VelvoraStore.escapeHTML(order.order_number) + '</h2>' +
         '<div class="order-card-meta"><span>' + VelvoraStore.escapeHTML(date) + '</span><span class="status-pill">' +
         VelvoraStore.escapeHTML(VelvoraStore.statusLabel(order.status)) + '</span></div>' + ready + '<ul>' + items +
-        '</ul><p><strong>Total: ' + money(order.total) + "</strong></p>" + cancel + "</article>";
+        '</ul><p><strong>Total: ' + money(order.total) + '</strong></p><div class="order-card-actions"><a class="button" href="' +
+        VelvoraStore.escapeHTML(detailsUrl) + '">View details</a>' + cancel +
+        "</div></article>";
     }).join("") + "</div>";
   }
 

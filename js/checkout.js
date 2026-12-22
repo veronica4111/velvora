@@ -74,55 +74,6 @@ function initializeCheckout(root) {
   var submit = form.querySelector('[type="submit"]');
   var submitLabel = submit.textContent;
 
-  function watchOrder(orderId) {
-    var statusRoot = document.getElementById("order-status-view");
-    var timer = null;
-    var stopped = false;
-    var steps = ["pending", "confirmed", "preparing", "ready_for_pickup"];
-
-    function stop() {
-      stopped = true;
-      if (timer) clearInterval(timer);
-      timer = null;
-    }
-
-    async function refreshStatus() {
-      if (stopped || document.hidden) return;
-      try {
-        var result = await window.velvoraDb.from("orders")
-          .select("order_number,status,total,created_at").eq("id", orderId).single();
-        if (result.error || !result.data) throw result.error || new Error("Order status unavailable.");
-        var order = result.data;
-        var index = steps.indexOf(order.status);
-        var finalState = order.status === "picked_up" || order.status === "cancelled";
-        var progress = steps.map(function (status, stepIndex) {
-          var classes = stepIndex === index ? " order-step-current" : (index >= 0 && stepIndex < index ? " order-step-done" : "");
-          return '<span class="order-step' + classes + '">' + VelvoraStore.escapeHTML(VelvoraStore.statusLabel(status)) + "</span>";
-        }).join("");
-        statusRoot.innerHTML = '<p><span class="status-pill">Status: ' + VelvoraStore.escapeHTML(VelvoraStore.statusLabel(order.status)) +
-          '</span></p>' + (finalState
-            ? '<p class="order-final-state">' + VelvoraStore.escapeHTML(VelvoraStore.statusLabel(order.status)) + "</p>"
-            : '<div class="order-progress" aria-label="Order progress">' + progress + "</div>") +
-          (order.status === "ready_for_pickup" ? '<p class="notice notice--success">Your order is ready! Come to the bakery, show your order number and pay at pick-up.</p>' : "");
-        if (finalState) stop();
-      } catch (error) {
-        statusRoot.innerHTML = '<p class="notice notice--error" role="alert">Order status could not be loaded. We will try again.</p>';
-      }
-    }
-
-    document.addEventListener("visibilitychange", function () {
-      if (document.hidden) {
-        if (timer) clearInterval(timer);
-        timer = null;
-      } else if (!stopped) {
-        refreshStatus();
-        if (!timer) timer = setInterval(refreshStatus, 20000);
-      }
-    });
-    refreshStatus();
-    if (!document.hidden) timer = setInterval(refreshStatus, 20000);
-  }
-
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
     var ok = true;
@@ -191,14 +142,7 @@ function initializeCheckout(root) {
       }
 
       VelvoraStore.clearCart();
-      root.innerHTML = `<div class="notice notice--success"><h1>Order confirmed!</h1>
-        <h2>${VelvoraStore.escapeHTML(result.data.order_number)}</h2>
-        <p>Show this number at the bakery to collect your order and pay at pick-up. Please keep it.</p>
-        <p>Total: ${VelvoraStore.escapeHTML(result.data.total)} EGP</p>
-        <div id="order-status-view" aria-live="polite"><p class="notice" role="status">Loading order status...</p></div>
-        <a class="button" href="orders.html">My orders</a>
-        <a class="button" href="../index.html">Back to home</a></div>`;
-      watchOrder(result.data.id);
+      location.replace("order.html?id=" + encodeURIComponent(result.data.id));
     } catch (error) {
       message.textContent = "Your order could not be placed. Please try again.";
       message.hidden = false;
