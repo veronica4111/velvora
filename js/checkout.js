@@ -1,8 +1,18 @@
 document.addEventListener("DOMContentLoaded", function () {
   var root = document.getElementById("checkout-root");
+  if (root) root.innerHTML = '<div class="notice" role="status">Loading checkout...</div>';
+  VelvoraStore.ready.then(function () { initializeCheckout(root); }).catch(function () {
+    if (root) root.innerHTML = '<div class="notice" role="alert">Checkout could not be loaded. Please try again later.</div>';
+  });
+});
+
+function initializeCheckout(root) {
   var catalog = VelvoraStore.getProducts();
-  var cart = VelvoraStore.getCart().filter(function (row) {
-    return catalog.some(function (product) { return product.id === row.id && product.isActive; });
+  var cart = VelvoraStore.getCart().map(function (row) {
+    return { id: String(row && row.id || ""), qty: Number(row && row.qty) };
+  }).filter(function (row) {
+    return Number.isInteger(row.qty) && row.qty >= 1 && row.qty <= 10 &&
+      catalog.some(function (product) { return product.id === row.id && product.isActive; });
   });
 
   if (!root) {
@@ -14,14 +24,10 @@ document.addEventListener("DOMContentLoaded", function () {
       var p = catalog.find(function (x) {
         return x.id === r.id;
       });
-      return n + (p && p.isActive ? p.price * r.qty : 0);
+      return n + (p && p.isActive ? Number(p.price) * Number(r.qty) : 0);
     }, 0);
 
-    return {
-      sub: sub,
-      delivery: sub > 500 ? 0 : 50,
-      total: sub + (sub > 500 ? 0 : 50),
-    };
+    return { sub: sub, total: sub };
   }
 
   if (!cart.length) {
@@ -29,25 +35,23 @@ document.addEventListener("DOMContentLoaded", function () {
     return;
   }
 
+  var session = VelvoraStore.getSession();
+  if (!session) {
+    root.innerHTML = "";
+    location.replace("login.html?redirect=checkout.html");
+    return;
+  }
+
   var t = totals();
   root.innerHTML = `<div class="checkout-layout"><form id="checkout-form" class="checkout-form" novalidate>
-    <h2>Delivery details</h2>
+    <div id="checkout-message" class="notice notice--error" aria-live="polite" hidden></div>
+    <h2>Your details</h2>
     <div class="form-field"><label for="full-name">Full name</label><input id="full-name" required autocomplete="name"><small class="error-text"></small></div>
     <div class="form-field"><label for="email">Email</label><input id="email" type="email" required autocomplete="email"><small class="error-text"></small></div>
     <div class="form-field"><label for="phone">Egyptian phone</label><input id="phone" type="tel" required placeholder="01XXXXXXXXX"><small class="error-text"></small></div>
-    <div class="form-field"><label for="address">Address</label><input id="address" required autocomplete="street-address"><small class="error-text"></small></div>
-    <div class="form-field"><label for="city">City</label><input id="city" required><small class="error-text"></small></div>
     <div class="form-field"><label for="notes">Notes (optional)</label><textarea id="notes" rows="3"></textarea></div>
-    <h2>Payment method</h2>
-    <div class="radio-list">
-      <label><input type="radio" name="payment" value="Cash on Delivery" checked> Cash on Delivery</label>
-      <label><input type="radio" name="payment" value="Credit/Debit Card"> Credit/Debit Card (UI only)</label>
-      <label><input type="radio" name="payment" value="Mobile Wallet"> Mobile Wallet</label>
-    </div>
-    <div id="card-fields" class="card-fields">
-      <div class="form-field"><label for="card-number">Card number</label><input id="card-number" inputmode="numeric" placeholder="16 digit card number"><small class="error-text"></small></div>
-      <div class="form-field"><label for="card-expiry">Expiry (MM/YY)</label><input id="card-expiry" placeholder="MM/YY"><small class="error-text"></small></div>
-    </div>
+    <p class="notice">This is a pick-up order. Collect it at the bakery with your order number and pay there.</p>
+
     <button class="button" type="submit">Place Order · ${t.total} EGP</button>
   </form><aside class="checkout-summary"><h2>Your order</h2>${cart
     .map(function (r) {
@@ -55,25 +59,22 @@ document.addEventListener("DOMContentLoaded", function () {
         return x.id === r.id;
       });
       return p && p.isActive
-        ? `<div class="summary-line"><span>${VelvoraStore.escapeHTML(p.name)} × ${r.qty}</span><span>${p.price * r.qty} EGP</span></div>`
+        ? `<div class="summary-line"><span>${VelvoraStore.escapeHTML(p.name)} × ${Number(r.qty)}</span><span>${Number(p.price) * Number(r.qty)} EGP</span></div>`
         : "";
     })
     .join("")}
     <div class="summary-line"><span>Subtotal</span><span>${t.sub} EGP</span></div>
-    <div class="summary-line"><span>Delivery</span><span>${t.delivery ? t.delivery + " EGP" : "Free"}</span></div>
     <div class="summary-line"><strong>Total</strong><strong>${t.total} EGP</strong></div>
   </aside></div>`;
 
+  document.getElementById("full-name").value = session.name || "";
+  document.getElementById("email").value = session.email || "";
   var form = document.getElementById("checkout-form");
-  var card = document.getElementById("card-fields");
+  var message = document.getElementById("checkout-message");
+  var submit = form.querySelector('[type="submit"]');
+  var submitLabel = submit.textContent;
 
-  form.addEventListener("change", function (e) {
-    if (e.target.name === "payment") {
-      card.classList.toggle("visible", e.target.value === "Credit/Debit Card");
-    }
-  });
-
-  form.addEventListener("submit", function (e) {
+  form.addEventListener("submit", async function (e) {
     e.preventDefault();
     var ok = true;
 
@@ -97,12 +98,6 @@ document.addEventListener("DOMContentLoaded", function () {
       if (input.id === "phone" && val && !/^(\+?20|0)?1[0125]\d{8}$/.test(val.replace(/[\s-]/g, ""))) {
         err = "Enter a valid Egyptian mobile number.";
       }
-      if (input.id === "card-number" && card.classList.contains("visible") && !/^\d{16}$/.test(val.replace(/\s/g, ""))) {
-        err = "Enter a 16 digit card number.";
-      }
-      if (input.id === "card-expiry" && card.classList.contains("visible") && !/^\d{2}\/\d{2}$/.test(val)) {
-        err = "Use MM/YY format.";
-      }
 
       msg.textContent = err;
 
@@ -115,32 +110,44 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
-    var order = {
-      number: "VLV-" + Date.now().toString().slice(-7),
-      created: new Date().toISOString(),
-      customer: {
-        name: document.getElementById("full-name").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        phone: document.getElementById("phone").value.trim(),
-        address: document.getElementById("address").value.trim(),
-        city: document.getElementById("city").value.trim(),
-      },
-      payment: form.querySelector('[name=payment]:checked').value,
-      notes: document.getElementById("notes").value.trim(),
-      subtotal: t.sub,
-      deliveryFee: t.delivery,
-      status: "pending",
-      items: cart.map(function (row) {
-        var product = catalog.find(function (item) { return item.id === row.id; });
-        return product ? { id: row.id, qty: row.qty, name: product.name, unitPrice: product.price } : null;
-      }).filter(Boolean),
-      total: t.total,
-    };
+    message.hidden = true;
+    submit.disabled = true;
+    submit.textContent = "Placing order…";
+    try {
+      var result = await window.velvoraDb.rpc("place_order", {
+        p_customer_name: document.getElementById("full-name").value.trim(),
+        p_customer_phone: document.getElementById("phone").value.trim(),
+        p_customer_email: document.getElementById("email").value.trim(),
+        p_notes: document.getElementById("notes").value.trim() || "",
+        p_items: cart.map(function (row) { return { product_id: row.id, quantity: row.qty }; }),
+      });
+      if (result.error) {
+        var errorText = String(result.error.message || "");
+        if (/log in/i.test(errorText) || Number(result.error.status) === 401) {
+          location.replace("login.html?redirect=checkout.html");
+          return;
+        }
+        message.textContent = errorText || "Your order could not be placed. Please try again.";
+        message.hidden = false;
+        submit.disabled = false;
+        submit.textContent = submitLabel;
+        return;
+      }
+      if (!result.data || !result.data.id || !result.data.order_number || result.data.total === undefined || result.data.total === null) {
+        message.textContent = "Your order could not be placed. Please try again.";
+        message.hidden = false;
+        submit.disabled = false;
+        submit.textContent = submitLabel;
+        return;
+      }
 
-    VelvoraStore.saveOrder(order);
-    VelvoraStore.clearCart();
-    root.innerHTML = `<div class="notice notice--success"><h1>Order confirmed!</h1>
-      <p>Thank you, ${VelvoraStore.escapeHTML(order.customer.name)}! Your order number is <strong>${order.number}</strong>.</p>
-      <a class="button" href="../index.html">Back to home</a></div>`;
+      VelvoraStore.clearCart();
+      location.replace("order.html?id=" + encodeURIComponent(result.data.id));
+    } catch (error) {
+      message.textContent = "Your order could not be placed. Please try again.";
+      message.hidden = false;
+      submit.disabled = false;
+      submit.textContent = submitLabel;
+    }
   });
-});
+}

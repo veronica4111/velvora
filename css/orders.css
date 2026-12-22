@@ -1,0 +1,49 @@
+.orders-list {
+    display: grid;
+    gap: 18px
+}
+
+.order-card {
+    padding: 22px;
+    background: var(--soft);
+    border-radius: 16px
+}
+
+.order-card h2 {
+    margin: 0 0 6px
+}
+
+.order-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    color: #806956
+}
+
+.order-card ul {
+    padding-left: 22px
+}
+
+.order-ready-notice {
+    margin: 14px 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--cream);
+}
+
+.order-card-actions {
+    margin-top: 14px
+}
+
+.order-card-actions .button {
+    background: #9b3f36
+}
+
+.status-pill {
+    display: inline-block;
+    border-radius: 99px;
+    background: var(--cream);
+    padding: 3px 9px;
+    font-size: .8rem
+}

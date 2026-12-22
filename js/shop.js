@@ -1,4 +1,14 @@
 document.addEventListener("DOMContentLoaded", function () {
+  var grid = document.getElementById("shop-products");
+  if (grid) grid.innerHTML = '<p class="notice" role="status">Loading products...</p>';
+  VelvoraStore.ready.then(function () {
+    initializeShop();
+  }).catch(function () {
+    if (grid) grid.innerHTML = '<p class="notice notice--error" role="alert">Products could not be loaded. Please try again later.</p>';
+  });
+});
+
+function initializeShop() {
   var search = document.getElementById("shop-search");
   var sort = document.getElementById("shop-sort");
   var range = document.getElementById("price-filter");
@@ -14,7 +24,14 @@ document.addEventListener("DOMContentLoaded", function () {
   range.value = maxPrice;
   list.textContent = "";
   var counts = { All: catalog.length };
-  catalog.forEach(function (product) { counts[product.category] = (counts[product.category] || 0) + 1; });
+  var categoryNames = { classic: "Classic", chocolate: "Chocolate", nut: "Nut", savory: "Savory", fruit: "Fruit", other: "Other" };
+  catalog.forEach(function (product) {
+    var category = String(product.category || "").trim();
+    if (!category) return;
+    var label = categoryNames[category.toLowerCase()] || category;
+    counts[label] = (counts[label] || 0) + 1;
+  });
+  if (!Object.keys(counts).some(function (category) { return category.toLowerCase() === "other"; })) counts.Other = 0;
   Object.keys(counts).sort(function (a, b) {
     if (a === "All") return -1;
     if (b === "All") return 1;
@@ -35,7 +52,9 @@ document.addEventListener("DOMContentLoaded", function () {
   var cards = Array.from(grid.querySelectorAll(".card"));
 
   var validCats = Array.from(list.querySelectorAll("[data-cat]")).map(function (b) { return b.dataset.cat; });
-  if (validCats.indexOf(active) < 0) active = "All";
+  var matchingCategory = validCats.find(function (category) { return category.toLowerCase() === active.toLowerCase(); });
+  if (matchingCategory) active = matchingCategory;
+  else active = "All";
   search.value = params.get("search") || "";
 
   function markCategory() {
@@ -53,7 +72,7 @@ document.addEventListener("DOMContentLoaded", function () {
     else if (sort.value === "high") order.sort(function (a, b) { return b.dataset.price - a.dataset.price; });
     else if (sort.value === "name") order.sort(function (a, b) { return a.dataset.name.localeCompare(b.dataset.name); });
     order.forEach(function (card) {
-      var ok = (active === "All" || card.dataset.category === active) && Number(card.dataset.price) <= max && card.dataset.search.indexOf(q) >= 0;
+      var ok = (active === "All" || card.dataset.category.toLowerCase() === active.toLowerCase()) && Number(card.dataset.price) <= max && card.dataset.search.indexOf(q) >= 0;
       card.hidden = !ok;
       grid.appendChild(card);
       if (ok) shown++;
@@ -81,4 +100,4 @@ document.addEventListener("DOMContentLoaded", function () {
   range.addEventListener("input", render);
   markCategory();
   render();
-});
+}

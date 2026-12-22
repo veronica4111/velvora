@@ -17,26 +17,6 @@
     font-size: 1.7rem
 }
 
-.radio-list {
-    display: grid;
-    gap: 10px;
-    margin: 10px 0 20px
-}
-
-.radio-list label {
-    display: flex;
-    gap: 8px;
-    align-items: center
-}
-
-.card-fields {
-    display: none
-}
-
-.card-fields.visible {
-    display: block
-}
-
 .checkout-summary .summary-line {
     border-bottom: 1px solid var(--line)
 }
@@ -44,6 +24,40 @@
 .checkout-form .button {
     width: 100%;
     margin-top: 8px
+}
+
+.order-progress {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0
+}
+
+.order-step {
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    color: #806956;
+    font-size: .85rem;
+}
+
+.order-step-current,
+.order-step-done {
+    background: var(--cream);
+    color: inherit;
+    font-weight: 700;
+}
+
+.order-final-state {
+    font-weight: 700;
+}
+
+.status-pill {
+    display: inline-block;
+    border-radius: 99px;
+    background: var(--cream);
+    padding: 3px 9px;
+    font-size: .8rem;
 }
 
 @media(max-width:750px) {

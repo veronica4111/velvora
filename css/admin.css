@@ -167,6 +167,20 @@
     background: var(--cream)
 }
 
+.product-upload-preview {
+    width: 120px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: var(--cream)
+}
+
+.product-upload-previews {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px
+}
+
 .admin-actions {
     display: flex;
     gap: 8px;
@@ -226,7 +240,8 @@
 }
 
 .admin-check input {
-    width: auto
+    width: auto;
+    min-height: 22px
 }
 
 .dialog-close {
