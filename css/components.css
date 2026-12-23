@@ -43,6 +43,17 @@
 .account-menu-link { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 9px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--ink); text-align: left; font: 600 .94rem var(--sans); cursor: pointer }
 .account-menu-link:hover, .account-menu-link:focus-visible { background: var(--soft) }
 .account-error { margin: 8px 0 0; font-size: .88rem }
+.logout-dialog { width: min(420px, calc(100% - 28px)); border: 1px solid var(--line); border-radius: 20px; padding: 26px; background: #fffdfa; color: var(--ink); box-shadow: 0 20px 70px #2c1d1760 }
+.logout-dialog::backdrop { background: #3b281f88 }
+.logout-dialog h2 { margin: 0 0 8px; font-size: 1.8rem }
+.logout-dialog p { margin: 0; color: #806956 }
+.logout-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px }
+.logout-actions button { min-height: 44px; padding: 9px 16px; border-radius: 99px; font: 600 .94rem var(--sans); cursor: pointer }
+.logout-actions [data-logout-cancel] { border: 1px solid var(--line); background: #fff; color: var(--deep) }
+.logout-actions [data-logout-cancel]:hover { background: var(--soft) }
+.logout-actions .danger-button { border: 0; background: #a43b37; color: #fff }
+.logout-actions button:disabled { opacity: .65; cursor: wait }
+.logout-error { margin-top: 12px; font-size: .9rem }
 .menu-toggle { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 8px; border: 0; border-radius: 8px; background: transparent; color: var(--ink) }
 .menu-toggle svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round }
 
