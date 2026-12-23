@@ -82,6 +82,7 @@
       "beforeend",
       '<div class="toast" role="status" aria-live="polite"></div>',
     );
+    document.body.insertAdjacentHTML("beforeend", '<dialog class="logout-dialog" aria-labelledby="logout-dialog-title"><h2 id="logout-dialog-title">Log out?</h2><p>Are you sure you want to log out of Velvora?</p><div class="logout-error error-message" role="alert" hidden></div><div class="logout-actions"><button type="button" class="small-button" data-logout-cancel>Cancel</button><button type="button" class="button danger-button" data-logout-confirm>Log out</button></div></dialog>');
 
     window.showToast = function (m) {
       var t = document.querySelector(".toast");
@@ -101,6 +102,10 @@
     var accountWrap = document.querySelector(".account-wrap");
     var accountError = document.querySelector(".account-error");
     var logoutButton = document.querySelector("[data-account-logout]");
+    var logoutDialog = document.querySelector(".logout-dialog");
+    var logoutConfirm = logoutDialog.querySelector("[data-logout-confirm]");
+    var logoutCancel = logoutDialog.querySelector("[data-logout-cancel]");
+    var logoutError = logoutDialog.querySelector(".logout-error");
     var menuToggle = document.querySelector(".menu-toggle");
     var mainNav = document.querySelector(".main-nav");
 
@@ -208,23 +213,34 @@
       }
     });
 
-    if (logoutButton) logoutButton.addEventListener("click", async function () {
-      if (!window.confirm("Log out of Velvora?")) return;
-      logoutButton.disabled = true;
+    if (logoutButton) logoutButton.addEventListener("click", function () {
       if (accountError) accountError.hidden = true;
+      logoutError.hidden = true;
+      logoutDialog.showModal();
+    });
+    logoutCancel.addEventListener("click", function () { logoutDialog.close(); });
+    logoutDialog.addEventListener("click", function (event) {
+      if (event.target === logoutDialog) logoutDialog.close();
+    });
+    logoutDialog.addEventListener("close", function () {
+      if (logoutButton) logoutButton.focus();
+    });
+    logoutConfirm.addEventListener("click", async function () {
+      logoutConfirm.disabled = true;
+      logoutCancel.disabled = true;
+      logoutError.hidden = true;
       try {
         await VelvoraStore.logout();
         location.href = base + "index.html";
       } catch (error) {
         console.error("Could not log out.", error);
         var message = "Could not log out. " + VelvoraStore.escapeHTML(error && error.message || "Please try again.");
-        if (accountError) {
-          accountError.innerHTML = message;
-          accountError.hidden = false;
-        }
+        logoutError.innerHTML = message;
+        logoutError.hidden = false;
         showToast("Could not log out. Please try again.");
       } finally {
-        logoutButton.disabled = false;
+        logoutConfirm.disabled = false;
+        logoutCancel.disabled = false;
       }
     });
 
